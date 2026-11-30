@@ -129,3 +129,19 @@ describe('a Summary request that fails', () => {
     expect(doc.querySelector('.card.empty.error [data-action=reload]')).not.toBeNull();
   }, 15000);
 });
+
+describe('deleting a transfer on screen', () => {
+  it('both sides leave the list and the server (it used to remove one and leave the other)', async () => {
+    const store = await open('');
+    const leg = (id, direction, stream, description) => ({ id, date: '2026-11-08', time: '10:00:00', owner: 'Me', stream, direction, amount: 50000, category: 'fnb', description, details: '', status: 'approved', gmail_id: '', transfer_id: 'tx9', updated_by: 'app' });
+    store.t[TABS.transactions].push(leg('x1', 'out', 'BCA', 'TRF KELUAR'), leg('x2', 'in', 'OVO', 'TRF MASUK'));
+    click(doc.querySelector('.nav button[data-tab=transactions]'));
+    const list = () => (doc.querySelector('#txResults') || { textContent: '' }).textContent;
+    await until(() => list().includes('TRF KELUAR') && list().includes('TRF MASUK'), 'both sides in the list');
+    click([...doc.querySelectorAll('#txResults [data-action=edit]')].find((b) => b.textContent.includes('TRF KELUAR')));
+    await until(() => doc.querySelector('[data-action=delete]'), 'the editor');
+    click(doc.querySelector('[data-action=delete]'));
+    await until(() => !list().includes('TRF KELUAR') && !list().includes('TRF MASUK'), 'both sides gone from the list');
+    await until(() => store.t[TABS.transactions].every((r) => r.transfer_id !== 'tx9'), 'both sides gone from the data');
+  }, 15000);
+});

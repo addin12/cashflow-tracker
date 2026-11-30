@@ -444,10 +444,14 @@ export function createApi(store, env) {
 
     remove({ id }) {
       const row = findRow(id);
+      // Both sides of a transfer go together: one side alone is money from nowhere (or money that vanished).
+      const others = row.transfer_id ? rows().filter((r) => r.transfer_id === row.transfer_id && String(r.id) !== String(id)) : [];
       // Rows from email stay (as ignored) so the sync never adds them again.
-      if (row.gmail_id) store.update(TABS.transactions, [{ id, changes: touch({ status: 'ignored' }) }]);
-      else store.remove(TABS.transactions, id);
-      return { ok: true, ignoredInstead: !!row.gmail_id };
+      for (const r of [row, ...others]) {
+        if (r.gmail_id) store.update(TABS.transactions, [{ id: r.id, changes: touch({ status: 'ignored' }) }]);
+        else store.remove(TABS.transactions, r.id);
+      }
+      return { ok: true, ignoredInstead: !!row.gmail_id, alsoRemoved: others.map((r) => r.id) };
     },
 
     /**

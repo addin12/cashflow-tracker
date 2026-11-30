@@ -105,3 +105,46 @@ describe('a note e-mail sent between 00:00 and 07:00 Jakarta, read on a server i
     } finally { if (was === undefined) delete process.env.TZ; else process.env.TZ = was; }
   });
 });
+
+describe('deleting a transfer', () => {
+  const seededTransfer = () => {
+    const store = memoryStore();
+    store.t[TABS.accounts].push({ stream: 'Jago', type: 'Saving', owner: 'Me', opening_balance: 0 });
+    const api = createApi(store, { now: oct9 });
+    const bal = (s) => api.dashboard({}).balances.find((b) => b.stream === s).balance;
+    return { store, api, bal, before: { BCA: bal('BCA'), Jago: bal('Jago') } };
+  };
+  const legs = (store, tid) => store.t[TABS.transactions].filter((r) => r.transfer_id === tid);
+
+  it('deletes both sides (one side alone left money from nowhere)', () => {
+    const { store, api, bal, before } = seededTransfer();
+    api.add({ kind: 'transfer', date: '2026-10-08', amount: 300000, stream: 'BCA', toStream: 'Jago' });
+    const out = store.t[TABS.transactions].find((r) => r.transfer_id && r.direction === 'out');
+    expect(legs(store, out.transfer_id)).toHaveLength(2);
+    expect(bal('BCA')).toBe(before.BCA - 300000);
+    expect(bal('Jago')).toBe(before.Jago + 300000);
+    const r = api.remove({ id: out.id });
+    expect(r.alsoRemoved).toHaveLength(1);
+    expect(legs(store, out.transfer_id)).toEqual([]);
+    expect(bal('BCA')).toBe(before.BCA);
+    expect(bal('Jago')).toBe(before.Jago);
+  });
+  it('sides that came from e-mail are ignored, both of them, not deleted (the sync must not add them again)', () => {
+    const { store, api } = seededTransfer();
+    const leg = (id, direction, stream, gmail_id) => ({ id, date: '2026-10-08', time: '', direction, amount: 50000, stream, category: 'Transfer ke Bank Lain', transfer_id: 'tx1', status: 'approved', description: id, gmail_id });
+    store.t[TABS.transactions].push(leg('e1', 'out', 'BCA', 'g1'), leg('e2', 'in', 'Jago', 'g2'));
+    api.remove({ id: 'e1' });
+    expect(legs(store, 'tx1').map((r) => [r.id, r.status])).toEqual([['e1', 'ignored'], ['e2', 'ignored']]);
+  });
+  it('a row without a transfer id, and other transfers, are not touched', () => {
+    const { store, api } = seededTransfer();
+    api.add({ kind: 'transfer', date: '2026-10-08', amount: 1000, stream: 'BCA', toStream: 'Jago' });
+    api.add({ kind: 'transfer', date: '2026-10-08', amount: 2000, stream: 'BCA', toStream: 'Jago' });
+    const [first] = store.t[TABS.transactions].filter((r) => r.transfer_id && r.direction === 'out');
+    const total = store.t[TABS.transactions].length;
+    expect(api.remove({ id: 'g' }).alsoRemoved).toEqual([]); // the salary row
+    api.remove({ id: first.id });
+    expect(store.t[TABS.transactions]).toHaveLength(total - 3); // the salary and one transfer (2 sides)
+    expect(store.t[TABS.transactions].filter((r) => r.transfer_id)).toHaveLength(2); // the other transfer is whole
+  });
+});

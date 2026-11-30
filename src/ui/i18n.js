@@ -43,7 +43,7 @@ export const STRINGS = {
     editTitle: 'Ubah transaksi', fromEmail: 'Dari email bank', enteredByHand: 'Diisi manual',
     statusHelp: '“Masuk laporan” dihitung di ringkasan.', saveChanges: 'Simpan perubahan', cancel: 'Batal',
     deleteTransaction: 'Hapus transaksi', deleteEmailHint: 'Transaksi dari email tidak dihapus, tapi diabaikan, supaya tidak ditambahkan lagi oleh sinkron.',
-    confirmDelete: 'Hapus transaksi ini?', deleted: 'Dihapus', ignoredInstead: 'Transaksi dari email diabaikan (tidak dihapus) supaya tidak ditambahkan lagi',
+    confirmDelete: 'Hapus transaksi ini?', confirmDeleteTransfer: 'Hapus transfer ini? Kedua sisinya (keluar dan masuk) ikut terhapus.', deleted: 'Dihapus', ignoredInstead: 'Transaksi dari email diabaikan (tidak dihapus) supaya tidak ditambahkan lagi',
     // Add
     addTitle: 'Tambah transaksi', addSub: 'Untuk transaksi tanpa email bank, misalnya tunai atau GoPay.',
     kindOut: 'Pengeluaran', kindIn: 'Pemasukan', kindTransfer: 'Transfer', kindAdjust: 'Penyesuaian',
@@ -386,7 +386,7 @@ export const STRINGS = {
     editTitle: 'Edit transaction', fromEmail: 'From a bank email', enteredByHand: 'Entered by hand',
     statusHelp: '“In reports” counts in the summary.', saveChanges: 'Save changes', cancel: 'Cancel',
     deleteTransaction: 'Delete transaction', deleteEmailHint: 'Transactions from email are ignored instead of deleted, so the sync never adds them again.',
-    confirmDelete: 'Delete this transaction?', deleted: 'Deleted', ignoredInstead: 'Email transactions are ignored (not deleted) so the sync never adds them again',
+    confirmDelete: 'Delete this transaction?', confirmDeleteTransfer: 'Delete this transfer? Both sides (out and in) are deleted.', deleted: 'Deleted', ignoredInstead: 'Email transactions are ignored (not deleted) so the sync never adds them again',
     addTitle: 'Add a transaction', addSub: 'For transactions without a bank email, like cash or GoPay.',
     kindOut: 'Expense', kindIn: 'Income', kindTransfer: 'Transfer', kindAdjust: 'Adjustment',
     amount: 'Amount', amountRp: 'Amount (Rp)', amountHelp: 'No dots, e.g. 25000',

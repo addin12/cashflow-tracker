@@ -281,19 +281,25 @@ export function onClick(e) {
   if (a === 'linktx') { el.disabled = true; return call('linkTransfer', { id: el.dataset.id, withId: el.dataset.with }).then(() => { toast(T.attnLinked); return refresh(); }).catch((err) => { el.disabled = false; toast(`${T.notSaved}: ${err.message}`, { kind: 'bad' }); }); }
   if (a === 'dismissmail') { el.disabled = true; return call('dismissEmail', { gmailId: el.dataset.id }).then(() => { toast(T.mailDismissed); return refresh(); }).catch((err) => { el.disabled = false; toast(`${T.notSaved}: ${err.message}`, { kind: 'bad' }); }); }
   if (a === 'delete') {
-    if (!window.confirm(T.confirmDelete)) return null;
     const id = el.dataset.id;
     const row = state.rowsById.get(String(id));
+    if (!window.confirm(row && row.transfer_id ? T.confirmDeleteTransfer : T.confirmDelete)) return null;
     closeModal();
-    if (row && row.gmail_id) patchRow(id, { status: 'ignored' });
-    else {
-      if (state.all) state.all = state.all.filter((r) => String(r.id) !== String(id));
-      if (state.review) state.review.recentAuto = state.review.recentAuto.filter((r) => String(r.id) !== String(id));
-      state.dashByMonth = {};
+    // Both sides of a transfer are deleted (the server does it): the sides this screen knows leave the screen now.
+    const legs = row && row.transfer_id ? [...state.rowsById.values()].filter((r) => r.transfer_id === row.transfer_id) : [];
+    for (const r of legs.length ? legs : [row || { id }]) {
+      if (r.gmail_id) patchRow(r.id, { status: 'ignored' });
+      else {
+        if (state.all) state.all = state.all.filter((x) => String(x.id) !== String(r.id));
+        if (state.review) state.review.recentAuto = state.review.recentAuto.filter((x) => String(x.id) !== String(r.id));
+        state.dashByMonth = {};
+      }
     }
     repaint();
     toast(row && row.gmail_id ? T.ignoredInstead : T.deleted);
-    return save('remove', { id }).catch((err) => { toast(`${T.notSaved}: ${err.message}`, { kind: 'bad' }); scheduleRefresh(0); });
+    // a transfer whose other side this screen has not loaded: fetched again
+    const unseen = !!(row && row.transfer_id && legs.length < 2);
+    return save('remove', { id }).then(() => { if (unseen) { state.allStale = true; scheduleRefresh(0); } }).catch((err) => { toast(`${T.notSaved}: ${err.message}`, { kind: 'bad' }); scheduleRefresh(0); });
   }
   if (a === 'delrule') { state.settings.rules = readRules(el.closest('form')); state.settings.rules.splice(Number(el.dataset.i), 1); return viewSettings(state.settings); }
   if (a === 'newaccount') {
