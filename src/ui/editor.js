@@ -15,6 +15,20 @@ function claimBox(x) {
     <div class="actions" style="justify-content:flex-start">${btn('open', T.claimOpen)}${btn('claimed', T.claimDone)}${btn('skip', T.claimSkip)}</div></div>`;
 }
 
+/** Redraws only the claim box: the rest of the editor keeps what was typed (opening the editor again would wipe unsaved edits). */
+export function refreshClaimBox(id) {
+  const x = state.rowsById.get(String(id));
+  const box = $('#claimBox');
+  if (x && box) box.outerHTML = claimBox(x);
+}
+
+/** Redraws only the split box (its parts are rows of their own, known once the whole list is loaded). */
+export function refreshSplitBox(id) {
+  const x = state.rowsById.get(String(id));
+  const box = $('#splitBox');
+  if (x && box) box.innerHTML = splitSummary(x);
+}
+
 /** "Terakhir diubah oleh <nama>, 19 Okt 10.05": two people edit the same rows. */
 const lastChanged = (x) => {
   if (!x.updated_by || !x.updated_at) return '';

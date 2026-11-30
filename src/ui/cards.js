@@ -237,6 +237,7 @@ export function attentionCard(d, lead = []) {
   for (const e of (rv.errors || []).slice(0, 2)) rows.push({ icon: 'mail', bad: false, title: T.attnUnread(e.subject || e.from), meta: T.attnUnreadMeta, act: 'data-action="go" data-tab="review"' });
   for (const l of (rv.linkable || []).slice(0, 2)) rows.push({ icon: 'swap', bad: false, title: T.attnLink(rp(l.amount), l.stream, l.withStream), meta: T.attnLinkMeta, act: `data-action="linktx" data-id="${esc(l.id)}" data-with="${esc(l.withId)}"` });
   for (const s of (state.boot.staleSync || []).slice(0, 2)) rows.push({ icon: 'mail', bad: true, title: T.attnStale(s.who || s.gmail, s.hours), meta: T.attnStaleMeta, act: 'data-action="go" data-tab="settings" data-section="sync"' });
+  if (state.boot.pushProblem) rows.push({ icon: 'bell', bad: true, title: T.attnPush, meta: T.attnPushMeta(state.boot.pushProblem), act: 'data-action="go" data-tab="settings"' });
   for (const w of (rv.topups || []).slice(0, 2)) rows.push({ icon: 'swap', bad: false, title: T.attnTopups(w.wallet, w.count, rp(w.total)), meta: T.attnTopupsMeta, act: `data-action="convtopups" data-wallet="${esc(w.wallet)}"` });
   if (rv.ruleable) rows.push({ icon: 'tag', bad: false, title: T.attnRules(rv.ruleable), meta: T.attnRulesMeta, act: 'data-action="go" data-tab="review"' });
   if (!rows.length) return '';

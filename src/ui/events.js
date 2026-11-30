@@ -9,7 +9,7 @@ import { amountValue, showCalc, submitAdd, useUsual, viewAdd } from './add.js';
 import { copyRecap, openBills, openInterest, openSpt, openSubs, openTagBudget, sptCsv } from './cards.js';
 import { viewDashboard } from './dashboard.js';
 import { patchRow, setAll } from './data.js';
-import { openEditor, tagihForm, updateTagih } from './editor.js';
+import { openEditor, refreshClaimBox, refreshSplitBox, tagihForm, updateTagih } from './editor.js';
 import { closeModal, trigger } from './modal.js';
 import { rp } from './format.js';
 import { storedOrder } from './accountorder.js';
@@ -36,6 +36,12 @@ function mergeBudgetForm(form) {
   const others = (state.settings.budgets || []).filter((b) => String(b.scope || '') !== scope);
   const here = $$('[data-b]', form).map((i) => ({ category: i.dataset.b, monthly_budget: Number(i.value) || 0, scope })).filter((b) => b.monthly_budget > 0); // an empty field is no budget
   return [...others, ...here];
+}
+
+/** Redraws the screen in place: Review, Summary and the list are drawn again from what is loaded (Review keeps what was typed), the others are built again. */
+function redraw() {
+  if (state.tab === 'review' || state.tab === 'dashboard' || (state.tab === 'transactions' && state.all)) { repaint(); return null; }
+  return show(state.tab);
 }
 
 export function onClick(e) {
@@ -161,8 +167,8 @@ export function onClick(e) {
     if (x) { x.claim = status || undefined; if (!status) delete x.claimDue; }
     if (state.all) state.allStale = state.allStale || false;
     state.dashByMonth = {};
-    openEditor(id);
-    return save('markClaim', { id, status }).then((r) => { const row = state.rowsById.get(String(id)); if (row && r && r.due) row.claimDue = r.due; if (row && state.all) { const i = state.all.findIndex((z) => String(z.id) === String(id)); if (i >= 0) state.all[i] = row; } if ($('#claimBox')) openEditor(id); toast(status === 'open' ? T.claimMarked : status ? T.claimSaved : T.claimCleared); })
+    refreshClaimBox(id); // only the box: openEditor again would wipe what was typed in the form
+    return save('markClaim', { id, status }).then((r) => { const row = state.rowsById.get(String(id)); if (row && r && r.due) row.claimDue = r.due; if (row && state.all) { const i = state.all.findIndex((z) => String(z.id) === String(id)); if (i >= 0) state.all[i] = row; } refreshClaimBox(id); toast(status === 'open' ? T.claimMarked : status ? T.claimSaved : T.claimCleared); })
       .catch((err) => toast(`${T.notSaved}: ${err.message}`, { kind: 'bad' }));
   }
   if (a === 'recap') { state.dashView = 'report'; state.reportYearly = true; state.month = state.boot.today.slice(0, 7); return show('dashboard'); }
@@ -223,14 +229,20 @@ export function onClick(e) {
     try { window.localStorage.setItem(HIDE_KEY, state.hide ? '1' : '0'); } catch (err) { /* this visit only */ }
     updateHideBtn();
     toast(state.hide ? T.amountsHidden : T.amountsShown);
-    return show(state.tab);
+    return redraw();
   }
   if (a === 'drillday') {
     state.filters = { q: '', month: '', from: el.dataset.date, to: el.dataset.date, stream: '', category: '', status: '', direction: '', owner: state.who || '' };
     state.limit = 50;
     return show('transactions');
   }
-  if (a === 'edit') return openEditor(el.dataset.id);
+  if (a === 'edit') {
+    const id = el.dataset.id;
+    openEditor(id);
+    // the parts of a split are rows too: until the whole list is here the editor would say "not split"
+    if (!state.all) call('list', { limit: 1000000 }).then((r) => { if (!state.all) setAll(r.rows); refreshSplitBox(id); }).catch(() => { /* the box stays as it is */ });
+    return null;
+  }
   if (a === 'splitopen') return openSplit(el.dataset.id);
   if (a === 'splitsummary') { openEditor(el.dataset.id); return openSplit(el.dataset.id); }
   if (a === 'splitcancel') { $('#splitBox').innerHTML = splitSummary(state.rowsById.get(String(el.dataset.id))); return null; }
@@ -264,7 +276,7 @@ export function onClick(e) {
   if (a === 'close') return closeModal();
   if (a === 'sync') return syncNow(el);
   if (a === 'theme') return toggleTheme();
-  if (a === 'lang') { chooseLanguage(document.documentElement.lang === 'en' ? 'id' : 'en'); return show(state.tab); }
+  if (a === 'lang') { chooseLanguage(document.documentElement.lang === 'en' ? 'id' : 'en'); return redraw(); }
   if (a === 'tour') { closeModal(); return tourStep(0); }
   if (a === 'tourstep') return tourStep(Number(el.dataset.i));
   if (a === 'install') return installApp();

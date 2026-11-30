@@ -43,8 +43,10 @@ async function until(fn, what, ms = 4000) {
 const click = (el) => el.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function open(who) {
+async function open(who, cfgExtra = {}, rowsExtra = []) {
   const store = memoryStore();
+  Object.assign(store.cfg, cfgExtra);
+  store.t[TABS.transactions].push(...rowsExtra);
   const api = createApi(store, { now: () => new Date(2026, 10, 10, 10, 0, 0), sync: () => ({ added: 0 }), sheetUrl: 'https://example.invalid/sheet' });
   dom = new JSDOM(html, {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.invalid/',
@@ -193,5 +195,48 @@ describe('starting the app', () => {
     await open('');
     expect(doc.querySelector('.card.empty.error')).toBeNull();
     expect(net.calls.filter((n) => n === 'bootstrap').length).toBeGreaterThanOrEqual(2);
+  }, 15000);
+});
+
+describe('small things that used to lose work or mislead', () => {
+  const row = (id, date, amount, description, more = {}) => ({ id, date, time: '09:00:00', owner: 'Me', stream: 'BCA', direction: 'out', amount, category: 'fnb', description, details: '', status: 'approved', gmail_id: '', updated_by: 'app', ...more });
+  const rowEditor = async (text) => {
+    await toDashboard();
+    click([...doc.querySelectorAll('.lrow[data-action=edit]')].find((b) => b.textContent.includes(text)));
+    await until(() => doc.querySelector('form[data-form=edit]'), 'the editor');
+  };
+
+  it('a claim chip changes the claim only: what was typed in the editor stays', async () => {
+    await open('');
+    await rowEditor('MAKAN BBB');
+    const form = doc.querySelector('form[data-form=edit]');
+    form.querySelector('[name=description]').value = 'TYPED BUT NOT SAVED';
+    click(doc.querySelector('[data-action=claim][data-status=open]'));
+    await sleep(300);
+    expect(doc.querySelector('form[data-form=edit] [name=description]').value).toBe('TYPED BUT NOT SAVED');
+    expect(net.calls).toContain('markClaim');
+  }, 15000);
+
+  it('the Hide toggle keeps what was chosen in a Review card', async () => {
+    await open('', {}, [row('p1', '2026-11-09', 12000, 'WARUNG PENDING', { category: '', status: 'pending' })]);
+    click(doc.querySelector('.nav button[data-tab=review]'));
+    await until(() => doc.querySelector('.txcard[data-id=p1] [data-field=category]'), 'the Review card');
+    doc.querySelector('.txcard[data-id=p1] [data-field=category]').value = 'fnb';
+    click(doc.querySelector('[data-action=hide]'));
+    await sleep(300);
+    expect(doc.querySelector('.txcard[data-id=p1] [data-field=category]').value).toBe('fnb');
+  }, 15000);
+
+  it('the editor of a split row says it is split, also when the whole list has not been loaded yet', async () => {
+    await open('', {}, [row('s1', '2026-11-09', 10000, 'SPLIT PARENT'), row('s1_s1', '2026-11-09', 20000, 'SPLIT PART', { ref_no: 'split:s1' })]);
+    await rowEditor('SPLIT PARENT');
+    await until(() => doc.querySelector('#splitBox [data-action=unsplit]'), 'the split box to know its parts', 3000);
+  }, 15000);
+
+  it('the owner sees a failing phone notification on the Summary (Config push_status)', async () => {
+    await open('', { push_status: '2026-11-30 10:00 fcm.googleapis.com 403' });
+    await toDashboard();
+    expect(doc.querySelector('#view').textContent).toContain('Notifikasi HP gagal terkirim');
+    expect(doc.querySelector('#view').textContent).toContain('fcm.googleapis.com 403');
   }, 15000);
 });

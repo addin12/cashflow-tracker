@@ -291,3 +291,14 @@ describe('days counted back from "today" on a server in UTC', () => {
     expect(u.map((x) => x.description.toLowerCase())).toEqual(['kopi baru']);
   });
 });
+
+describe('a failing phone notification is shown to the owner', () => {
+  it('the start data carries Config push_status for the owner, and nothing for the partner', () => {
+    const store = memoryStore();
+    store.cfg.push_status = '2026-11-30 10:00 fcm.googleapis.com 403';
+    expect(createApi(store, { now: oct9 }).bootstrap().pushProblem).toBe('2026-11-30 10:00 fcm.googleapis.com 403');
+    expect(createApi(store, { now: oct9, isOwner: false }).bootstrap().pushProblem).toBe('');
+    store.cfg.push_status = '';
+    expect(createApi(store, { now: oct9 }).bootstrap().pushProblem).toBe('');
+  });
+});
