@@ -5,12 +5,12 @@
 ## Membuka aplikasi / Opening the app
 
 - **Alamat:** satu link untuk HP dan PC (diberikan terpisah). Pertama kali, masukkan email-mu, lalu ketik **kode 6 angka** yang dikirim ke email itu. Setelah itu kamu tetap masuk sekitar satu bulan di perangkat yang sama. Hanya dua email yang boleh masuk: milikmu dan milik pasanganmu.
-- **Pasang di layar utama:** buka `karjimut.addinalayubi12.workers.dev/pasang` di HP. Android: **Pasang aplikasi**. iPhone (Safari): **Bagikan → Tambahkan ke Layar Utama**. Ikon dompet langsung membuka aplikasi; tekan lama untuk Tambah, Cek, Ringkasan. Link pendek: `/tambah`, `/cek`, `/ringkasan`, `/transaksi`, `/pengaturan`.
+- **Pasang di layar utama:** buka halaman `/pasang` di alamat aplikasi, di HP. Android: **Pasang aplikasi**. iPhone (Safari): **Bagikan → Tambahkan ke Layar Utama**. Ikon dompet langsung membuka aplikasi; tekan lama untuk Tambah, Cek, Ringkasan. Link pendek: `/tambah`, `/cek`, `/ringkasan`, `/transaksi`, `/pengaturan`.
 - **HP:** menu di bawah. **PC:** menu di kiri, tabel transaksi lengkap, ringkasan dua kolom; tombol **N** membuka Tambah.
 - **Di pojok kanan atas**, dari kiri ke kanan: **lonceng** (tagihan 7 hari ke depan, klaim, garansi, hal yang perlu perhatian), **mata** (sembunyikan semua angka), **bulan/matahari** (mode gelap/terang), **ID/EN** (bahasa).
 - Aplikasi mengingat pilihan terakhirmu di perangkat itu: Kita/Aku/Dia, Ikhtisar atau Laporan, Bulanan atau Tahunan, periode dan jenis di Transaksi. **Tur singkat** ada di **Pengaturan → Lainnya**.
 
-> One link for phone and PC. Sign in with your e-mail and the 6-digit code sent to it; you stay signed in for about a month per device, and only the two household e-mails can enter. Install it from `karjimut.addinalayubi12.workers.dev/pasang` (Android: Install app; iPhone Safari: Share → Add to Home Screen). Top right: bell, eye (hide numbers), moon/sun (dark mode), ID/EN (language). The app remembers your last choices on each device. A short tour is in Settings → More.
+> One link for phone and PC. Sign in with your e-mail and the 6-digit code sent to it; you stay signed in for about a month per device, and only the two household e-mails can enter. Install it from the `/pasang` page of the app address (Android: Install app; iPhone Safari: Share → Add to Home Screen). Top right: bell, eye (hide numbers), moon/sun (dark mode), ID/EN (language). The app remembers your last choices on each device. A short tour is in Settings → More.
 
 ## Setiap hari / Every day
 
