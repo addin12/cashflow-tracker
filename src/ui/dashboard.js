@@ -5,7 +5,7 @@ import { askCard } from './ask.js';
 import { attentionCard, cardsCard, claimsCard, eventsCard, goalsCard, healthCard, owedCard, patternCard, paydayCard, recapCard, recurringCard, sharedCard, sptCard, tagsCard, warrantiesCard, wealthCard } from './cards.js';
 import { remember } from './data.js';
 import { currentMonth, dateLabel, esc, fmt, locale, monthAdd, monthAria, monthDate, monthLabel, monthShort, rangeLabel, rp, signed, timeLabel } from './format.js';
-import { ownPendingCount, setView, skeleton, streamLabel, whoSeg } from './render.js';
+import { failed, ownPendingCount, setView, skeleton, streamLabel, whoSeg } from './render.js';
 import { call } from './server.js';
 import { countUp } from './motion.js';
 import { $, T, state } from './state.js';
@@ -14,11 +14,15 @@ import { EYE, EYE_OFF, acctIcon, firstBadge, icon } from './visuals.js';
 
 // Two views of one month: the overview (today, where the money went, the latest rows) and the
 // report (money out, a calendar of daily spending, the running total against last month, a donut).
-export async function viewDashboard() {
+/** `quiet`: a refresh of what is on screen: no skeleton, and a failed request leaves the screen as it is. */
+export async function viewDashboard(opts) {
+  const quiet = !!(opts && opts.quiet);
+  const who = state.who || '';
   let d = state.dashByMonth[state.month];
   if (!d) {
-    skeleton(T.tabDashboard, 'overview');
-    d = await call('dashboard', { month: state.month, owner: state.who || '' });
+    if (!quiet) skeleton(T.tabDashboard, 'overview');
+    try { d = await call('dashboard', { month: state.month, owner: who }); } catch (e) { if (!quiet && state.tab === 'dashboard') failed(e); return; }
+    if (who !== (state.who || '')) return; // the person was changed meanwhile: these are the other person's numbers
     state.dashByMonth[d.month] = d;
     if (state.tab !== 'dashboard' || d.month !== state.month) return;
   }
@@ -30,10 +34,11 @@ export async function viewDashboard() {
   const report = state.dashView === 'report';
   // The year view: one request per year, fetched again whenever the month data was.
   const yr = Number(d.month.slice(0, 4));
-  if (report && state.reportYearly && !(state.yearly && state.yearly.forDash === d && state.yearly.data.year === yr)) {
-    skeleton(T.tabDashboard, 'overview');
-    state.yearly = { forDash: d, data: await call('yearly', { year: yr, owner: state.who || '' }) };
-    if (state.tab !== 'dashboard' || state.dashView !== 'report') return;
+  const sameYearly = state.yearly && state.yearly.data.year === yr && state.yearly.owner === who;
+  if (report && state.reportYearly && !(sameYearly && state.yearly.forDash === d)) {
+    if (!sameYearly) skeleton(T.tabDashboard, 'overview'); // the same year again (after a save or a refresh) keeps the screen: no flash
+    try { state.yearly = { forDash: d, owner: who, data: await call('yearly', { year: yr, owner: who }) }; } catch (e) { if (state.tab === 'dashboard') failed(e); return; }
+    if (state.tab !== 'dashboard' || state.dashView !== 'report' || who !== (state.who || '')) return;
   }
   const viewBtn = (v, label) => `<button type="button" class="${(v === 'report') === report ? 'on' : ''}" aria-pressed="${(v === 'report') === report}" data-action="dashview" data-view="${v}">${esc(label)}</button>`;
   const hour = new Date().getHours();

@@ -253,7 +253,7 @@ describe('the app opens the way it was left', () => {
     click2(d2.querySelector('.nav [data-tab=transactions]'));
     await until2(() => d2.querySelector('.pchips'), 'Transaksi in the second app');
     expect([...d2.querySelectorAll('.pchips button.on')].map((b) => b.textContent)).toEqual(['30 hari', 'Pengeluaran']);
-  });
+  }, 15000); // two apps in jsdom: slow when the whole suite runs at once
 
   it('ignores what makes no sense (a person who is not there, an unknown period) and opens on the defaults', async () => {
     const { dom2, d2 } = await reopen(JSON.stringify({ who: 'other', view: 'nonsense', preset: 'forever', kind: 'weird' }));

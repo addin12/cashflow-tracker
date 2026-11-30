@@ -51,7 +51,9 @@ export async function runAsk(text) {
 export function askDrill(el) {
   let f = {};
   try { f = JSON.parse(el.dataset.f || '{}'); } catch (e) { f = {}; }
-  state.who = f.owner || ''; // the list shows the same people as the answer did
+  const who = f.owner || '';
+  if (who !== (state.who || '')) state.dashByMonth = {}; // the cached Summary numbers are of the other person
+  state.who = who; // the list shows the same people as the answer did
   state.filters = { q: f.q || '', month: '', from: f.from || '', to: f.to || '', stream: '', category: f.category || '', status: '', direction: f.direction || '', owner: state.who };
   state.limit = 50;
   return show('transactions');

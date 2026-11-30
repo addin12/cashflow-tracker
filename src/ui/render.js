@@ -44,7 +44,7 @@ export function failed(e) {
 /** Re-render the current screen from local data, keeping half-filled review cards as they are. */
 export function repaint() {
   if (state.tab === 'review') keepInputs(viewReview);
-  else if (state.tab === 'dashboard' && state.dashByMonth[state.month]) viewDashboard();
+  else if (state.tab === 'dashboard') viewDashboard({ quiet: true }); // also when an edit cleared the cache: fetched again, the screen stays as it is until the answer comes
   else if (state.tab === 'transactions' && state.all) showResults();
 }
 

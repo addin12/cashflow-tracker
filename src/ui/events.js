@@ -226,7 +226,7 @@ export function onClick(e) {
     return show(state.tab);
   }
   if (a === 'drillday') {
-    state.filters = { q: '', month: '', from: el.dataset.date, to: el.dataset.date, stream: '', category: '', status: '', direction: '' };
+    state.filters = { q: '', month: '', from: el.dataset.date, to: el.dataset.date, stream: '', category: '', status: '', direction: '', owner: state.who || '' };
     state.limit = 50;
     return show('transactions');
   }

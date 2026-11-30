@@ -225,7 +225,7 @@ export function drill(el) {
   const d = state.dashByMonth[state.month];
   const all = el.dataset.stream || el.dataset.q;
   const range = !all && d && d.summary && d.summary.from ? d.summary : null;
-  state.filters = { q: el.dataset.q || '', month: all || range ? '' : state.month, from: range ? range.from : '', to: range ? range.to : '', stream: el.dataset.stream || '', category: el.dataset.category || '', status: '', direction: el.dataset.direction || '' };
+  state.filters = { q: el.dataset.q || '', month: all || range ? '' : state.month, from: range ? range.from : '', to: range ? range.to : '', stream: el.dataset.stream || '', category: el.dataset.category || '', status: '', direction: el.dataset.direction || '', owner: state.who || '' };
   state.limit = 50;
   return show('transactions');
 }
