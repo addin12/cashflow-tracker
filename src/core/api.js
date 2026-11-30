@@ -13,6 +13,7 @@
 // env: { now(): Date, sync(): object }
 
 import { cmp } from './order.js';
+import { wibFromEpoch } from './money.js';
 import { TABS, FIXED_CATEGORIES, TRANSACTION_HEADERS, STATUS } from './schema.js';
 import { buildCategorySlots, validateAccounts } from './categories.js';
 import {
@@ -51,6 +52,8 @@ export const DASHBOARD_PARTS = {
 };
 
 const PUBLIC_FIELDS = ['date', 'time', 'stream', 'direction', 'amount', 'category', 'description', 'details', 'status'];
+// YYYY-MM-DD that is a real day (2026-02-31 is not): the shape check alone let such dates in.
+const realDate = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '')); if (!m) return false; const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3]; };
 
 export function createApi(store, env) {
   const now = () => env.now();
@@ -331,7 +334,7 @@ export function createApi(store, env) {
       const value = Math.round(Math.abs(Number(amount)) * 100) / 100;
       if (!(value > 0)) throw new Error('amount must be more than 0');
       if (!/^\d{4}-\d{2}$/.test(String(month || ''))) throw new Error('month must be YYYY-MM');
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date || ''))) throw new Error('date must be YYYY-MM-DD');
+      if (!realDate(date)) throw new Error('date must be YYYY-MM-DD');
       if (!accounts().some((a) => a.stream === stream)) throw new Error('choose an account');
       const category = salaryCategory(cats().income);
       if (!category) throw new Error('add an income category for salary first');
@@ -427,12 +430,14 @@ export function createApi(store, env) {
       for (const k of PUBLIC_FIELDS) if (fields && k in fields) changes[k] = fields[k];
       if ('amount' in changes) {
         changes.amount = Math.abs(Number(changes.amount));
-        if (!(changes.amount > 0)) throw new Error('amount must be more than 0');
+        if (!(changes.amount > 0) || !Number.isFinite(changes.amount)) throw new Error('amount must be more than 0');
+        changes.amount = Math.round(changes.amount * 100) / 100;
       }
       if ('category' in changes && changes.category && !allCategories().has(changes.category)) throw new Error(`unknown category ${changes.category}`);
       if ('stream' in changes && !accounts().some((a) => a.stream === changes.stream)) throw new Error('unknown account');
       if ('direction' in changes && !['in', 'out'].includes(changes.direction)) throw new Error('direction must be in or out');
-      if ('date' in changes && !/^\d{4}-\d{2}-\d{2}$/.test(changes.date)) throw new Error('date must be YYYY-MM-DD');
+      if ('status' in changes && !STATUS.includes(changes.status)) throw new Error('unknown status');
+      if ('date' in changes && !realDate(changes.date)) throw new Error('date must be YYYY-MM-DD');
       store.update(TABS.transactions, [{ id, changes: touch(changes) }]);
       return { ok: true };
     },
@@ -687,7 +692,7 @@ export function createApi(store, env) {
         const id = text(r.id, 100).trim();
         const amount = Math.round(Math.abs(Number(r.amount)) * 100) / 100;
         if (!id) throw new Error(`${n}: no id`);
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date || ''))) throw new Error(`${n}: date must be YYYY-MM-DD`);
+        if (!realDate(r.date)) throw new Error(`${n}: date must be YYYY-MM-DD`);
         if (r.direction !== 'in' && r.direction !== 'out') throw new Error(`${n}: direction must be in or out`);
         if (!(amount > 0)) throw new Error(`${n}: amount must be more than 0`);
         if (!STATUS.includes(r.status)) throw new Error(`${n}: unknown status ${text(r.status, 20)}`);
@@ -749,8 +754,8 @@ export function createApi(store, env) {
       const batch = newId('b');
       const added = list.map((r, i) => {
         const amount = Math.round(Math.abs(Number(r.amount)) * 100) / 100;
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(r.date || ''))) throw new Error(`row ${i + 1}: date must be YYYY-MM-DD`);
-        if (!(amount > 0)) throw new Error(`row ${i + 1}: amount must be more than 0`);
+        if (!realDate(r.date)) throw new Error(`row ${i + 1}: date must be YYYY-MM-DD`);
+        if (!(amount > 0) || !Number.isFinite(amount)) throw new Error(`row ${i + 1}: amount must be more than 0`);
         if (r.direction !== 'in' && r.direction !== 'out') throw new Error(`row ${i + 1}: direction must be in or out`);
         if (r.category && !known.has(r.category)) throw new Error(`row ${i + 1}: unknown category ${r.category}`);
         return {
@@ -776,7 +781,11 @@ export function createApi(store, env) {
       const h = importHistory();
       const entry = h.find((x) => x.batch === batch);
       if (!entry) throw new Error('import not found');
-      rows().filter((r) => r.ref_no === `import:${batch}`).forEach((r) => store.remove(TABS.transactions, r.id));
+      const gone = rows().filter((r) => r.ref_no === `import:${batch}`);
+      const goneIds = new Set(gone.map((r) => r.id));
+      // the parts of a split (ref_no split:<id>) go with the imported row they were cut from
+      const parts = rows().filter((r) => String(r.ref_no || '').startsWith(SPLIT_REF) && goneIds.has(String(r.ref_no).slice(SPLIT_REF.length)));
+      [...gone, ...parts].forEach((r) => store.remove(TABS.transactions, r.id));
       if (entry.openingChange) {
         store.replace(TABS.accounts, accounts().map((a) => (a.stream === entry.stream ? { ...a, opening_balance: Math.round((Number(a.opening_balance || 0) - entry.openingChange) * 100) / 100 } : a)));
       }
@@ -790,7 +799,7 @@ export function createApi(store, env) {
      * Notes without an amount are skipped. The email id goes on every row, so it is read once.
      */
     addNotes({ gmailId, sentMs, notes }) {
-      const day = isoDate(new Date(Number(sentMs) || now().getTime()));
+      const day = Number(sentMs) > 0 ? wibFromEpoch(sentMs).date : isoDate(now()); // the day in Jakarta, whatever the server's time zone
       const c = cats();
       const salaryCat = salaryCategory(c.income);
       // "kopi 28rb bca" means your own BCA when you have one.
@@ -1174,6 +1183,7 @@ export function createApi(store, env) {
      */
     balanceCheck({ stream, actual, date, asOpening, category }) {
       const d = date || isoDate(now());
+      if (!realDate(d)) throw new Error('date must be YYYY-MM-DD');
       if (!Number.isFinite(Number(actual)) || actual === '' || actual == null) throw new Error(`${stream}: enter the balance`);
       const problem = this.balanceCheckProblem({ stream, actual, date: d, asOpening, category });
       if (problem) throw new Error(problem);

@@ -17,9 +17,8 @@ function paydayIn(year, monthIndex, day) {
 export function nextPayday(today, day) {
   if (!Number.isInteger(day) || day < 1 || day > 31) throw new Error(`payday day must be 1..31, got ${day}`);
   const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const thisMonth = paydayIn(t.getFullYear(), t.getMonth(), day);
-  if (t < thisMonth) return thisMonth;
-  return paydayIn(t.getFullYear(), t.getMonth() + 1, day);
+  // This month's, next month's and the one after: a payday on the 1st moves back before a weekend, into the month before, so next month's can be today or past.
+  return [0, 1, 2].map((k) => paydayIn(t.getFullYear(), t.getMonth() + k, day)).find((p) => t < p);
 }
 
 /** Is today payday (the configured day, the month's last day when the month is shorter, moved before a weekend or holiday)? */

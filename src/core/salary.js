@@ -68,5 +68,7 @@ export function paydayPeriod(month, payday) {
 /** The payday period that holds `today`, as its month name. */
 export function currentPaydayMonth(today, payday) {
   const m = iso(today).slice(0, 7);
-  return iso(today) >= paydayOf(m, payday) ? monthAdd(m, 1) : m;
+  const name = iso(today) >= paydayOf(m, payday) ? monthAdd(m, 1) : m;
+  // The next payday can fall inside this month (a payday on the 1st moves back before a weekend): then today is already in the following period.
+  return iso(today) > paydayPeriod(name, payday).to ? monthAdd(name, 1) : name;
 }
