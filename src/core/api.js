@@ -79,6 +79,8 @@ export function createApi(store, env) {
     if (!r) throw new Error(`transaction ${id} not found`);
     return r;
   };
+  // The two sides of a transfer share one fate: deleting, ignoring or restoring one does the same to the other (one side alone is money from nowhere).
+  const sidesOf = (row) => (row.transfer_id ? rows().filter((r) => r.transfer_id === row.transfer_id) : [row]);
   const allCategories = () => { const c = cats(); return new Set([...c.income, ...c.expense, ...c.fixed]); };
   const touch = (changes) => ({ ...changes, updated_by: owner() || 'app', updated_at: nowIso() });
   const onOff = (key) => (String(store.config(key) || 'on').toLowerCase() === 'off' ? 'off' : 'on');
@@ -407,15 +409,15 @@ export function createApi(store, env) {
     },
 
     ignore({ id }) {
-      findRow(id);
-      store.update(TABS.transactions, [{ id, changes: touch({ status: 'ignored' }) }]);
-      return { ok: true };
+      const sides = sidesOf(findRow(id));
+      store.update(TABS.transactions, sides.map((r) => ({ id: r.id, changes: touch({ status: 'ignored' }) })));
+      return { ok: true, alsoIds: sides.map((r) => r.id).filter((x) => String(x) !== String(id)) };
     },
 
     restore({ id }) {
-      findRow(id);
-      store.update(TABS.transactions, [{ id, changes: touch({ status: 'pending' }) }]);
-      return { ok: true };
+      const sides = sidesOf(findRow(id));
+      store.update(TABS.transactions, sides.map((r) => ({ id: r.id, changes: touch({ status: 'pending' }) })));
+      return { ok: true, alsoIds: sides.map((r) => r.id).filter((x) => String(x) !== String(id)) };
     },
 
     list(filter = {}) {
@@ -445,7 +447,7 @@ export function createApi(store, env) {
     remove({ id }) {
       const row = findRow(id);
       // Both sides of a transfer go together: one side alone is money from nowhere (or money that vanished).
-      const others = row.transfer_id ? rows().filter((r) => r.transfer_id === row.transfer_id && String(r.id) !== String(id)) : [];
+      const others = sidesOf(row).filter((r) => String(r.id) !== String(id));
       // Rows from email stay (as ignored) so the sync never adds them again.
       for (const r of [row, ...others]) {
         if (r.gmail_id) store.update(TABS.transactions, [{ id: r.id, changes: touch({ status: 'ignored' }) }]);

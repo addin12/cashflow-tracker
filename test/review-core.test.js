@@ -148,3 +148,40 @@ describe('deleting a transfer', () => {
     expect(store.t[TABS.transactions].filter((r) => r.transfer_id)).toHaveLength(2); // the other transfer is whole
   });
 });
+
+describe('ignoring and restoring a transfer', () => {
+  const seeded = () => {
+    const store = memoryStore();
+    store.t[TABS.accounts].push({ stream: 'Jago', type: 'Saving', owner: 'Me', opening_balance: 0 });
+    const api = createApi(store, { now: oct9 });
+    const bal = (s) => api.dashboard({}).balances.find((b) => b.stream === s).balance;
+    const before = { BCA: bal('BCA'), Jago: bal('Jago') };
+    api.add({ kind: 'transfer', date: '2026-10-08', amount: 300000, stream: 'BCA', toStream: 'Jago' });
+    const out = store.t[TABS.transactions].find((r) => r.transfer_id && r.direction === 'out');
+    const statusOf = () => store.t[TABS.transactions].filter((r) => r.transfer_id === out.transfer_id).map((r) => r.status);
+    return { store, api, bal, before, out, statusOf };
+  };
+
+  it('ignoring one side ignores both (the other side stayed and counted as money from nowhere)', () => {
+    const { api, bal, before, out, statusOf } = seeded();
+    const r = api.ignore({ id: out.id });
+    expect(r.alsoIds).toHaveLength(1);
+    expect(statusOf()).toEqual(['ignored', 'ignored']);
+    expect(bal('BCA')).toBe(before.BCA);
+    expect(bal('Jago')).toBe(before.Jago);
+  });
+  it('restoring one side brings both back to Review', () => {
+    const { api, out, statusOf } = seeded();
+    api.ignore({ id: out.id });
+    api.restore({ id: out.id });
+    expect(statusOf()).toEqual(['pending', 'pending']);
+  });
+  it('a row that is not a transfer, and other transfers, are not touched', () => {
+    const { store, api, out } = seeded();
+    api.add({ kind: 'transfer', date: '2026-10-08', amount: 1000, stream: 'BCA', toStream: 'Jago' });
+    expect(api.ignore({ id: 'g' }).alsoIds).toEqual([]);
+    api.ignore({ id: out.id });
+    const others = store.t[TABS.transactions].filter((r) => r.transfer_id && r.transfer_id !== out.transfer_id);
+    expect(others.map((r) => r.status)).toEqual(['approved', 'approved']);
+  });
+});

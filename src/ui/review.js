@@ -133,7 +133,9 @@ export function ignore(card) {
   patchRow(id, { status: 'ignored' });
   leaveReview(new Set([id]));
   toast(T.ignored, { undo: () => { backToReview([row]); save('restore', { id }).catch(() => {}); } });
-  save('ignore', { id }).catch((e) => { backToReview([row]); toast(`${T.notSaved}: ${e.message}`, { kind: 'bad' }); });
+  save('ignore', { id })
+    .then((res) => { const extra = ((res && res.alsoIds) || []).map(String); if (extra.length) { extra.forEach((x) => patchRow(x, { status: 'ignored' })); leaveReview(new Set(extra)); } }) // the other side of a transfer
+    .catch((e) => { backToReview([row]); toast(`${T.notSaved}: ${e.message}`, { kind: 'bad' }); });
 }
 
 function takeSalary(month) {
