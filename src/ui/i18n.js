@@ -53,7 +53,7 @@ export const STRINGS = {
     description: 'Nama transaksi', descriptionHelp: 'Contoh: Kopi Fore, Parkir, Potong rambut', notes: 'Catatan', optional: 'Boleh dikosongkan',
     saveTransaction: 'Simpan transaksi', addedNamed: (label) => `Ditambahkan: ${label}`,
     chooseCategory: 'Pilih kategori', chooseAccount: 'Pilih rekening', otherGroup: 'Lainnya',
-    errNoCategory: 'Pilih kategori dulu.', errNoAccount: 'Pilih rekening dulu.', errAmount: 'Isi jumlah lebih dari 0.', errSameAccount: 'Pilih rekening tujuan yang berbeda.',
+    errNoCategory: 'Pilih kategori dulu.', errNoAccount: 'Pilih rekening dulu.', errAmount: 'Isi jumlah lebih dari 0.', errNumber: 'Tulis angka saja, tanpa titik atau koma (contoh 1500000).', errSameAccount: 'Pilih rekening tujuan yang berbeda.',
     // Settings
     settingsSub: 'Sinkron, rekening, kategori, budget dan aturan otomatis.',
     settingsSync: 'Sinkron Gmail', settingsSyncHint: 'Email bank dibaca otomatis tiap menit: transaksi baru muncul dalam 1–2 menit.',
@@ -395,7 +395,7 @@ export const STRINGS = {
     description: 'Name', descriptionHelp: 'For example: Fore coffee, Parking, Haircut', notes: 'Notes', optional: 'Optional',
     saveTransaction: 'Save transaction', addedNamed: (label) => `Added: ${label}`,
     chooseCategory: 'Choose a category', chooseAccount: 'Choose an account', otherGroup: 'Other',
-    errNoCategory: 'Choose a category first.', errNoAccount: 'Choose an account first.', errAmount: 'Enter an amount above 0.', errSameAccount: 'Choose a different destination account.',
+    errNoCategory: 'Choose a category first.', errNoAccount: 'Choose an account first.', errAmount: 'Enter an amount above 0.', errNumber: 'Type digits only, without dots or commas (for example 1500000).', errSameAccount: 'Choose a different destination account.',
     settingsSub: 'Sync, accounts, categories, budgets and automatic rules.',
     settingsSync: 'Gmail sync', settingsSyncHint: 'Bank emails are read automatically every minute: new transactions show up within 1–2 minutes.',
     preferences: 'Preferences', language: 'Bahasa / Language', languageAuto: 'Automatic (follow the browser)',

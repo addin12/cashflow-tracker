@@ -2,6 +2,9 @@
 import { describe, expect, it } from 'vitest';
 import { createApi } from '../src/core/api.js';
 import { buildCategorySlots } from '../src/core/categories.js';
+import { categoryFits } from '../src/core/app.js';
+import { planSync } from '../src/core/plan.js';
+import { matchRule } from '../src/core/rules.js';
 import { daysUntilPayday, nextPayday } from '../src/core/payday.js';
 import { currentPaydayMonth, paydayPeriod } from '../src/core/salary.js';
 import { TABS } from '../src/core/schema.js';
@@ -183,5 +186,108 @@ describe('ignoring and restoring a transfer', () => {
     api.ignore({ id: out.id });
     const others = store.t[TABS.transactions].filter((r) => r.transfer_id && r.transfer_id !== out.transfer_id);
     expect(others.map((r) => r.status)).toEqual(['approved', 'approved']);
+  });
+});
+
+describe('a refund does not take the category of the purchase', () => {
+  const lists = { income: ['Gaji', 'Pemasukan Lainnya'], expense: ['Makan', 'Belanja'] };
+  const fits = (c, d) => categoryFits(lists, c, d);
+
+  it('categoryFits: income categories for money in, expense ones for money out, fixed ones for both', () => {
+    expect(categoryFits(lists, 'Belanja', 'out')).toBe(true);
+    expect(categoryFits(lists, 'Belanja', 'in')).toBe(false);
+    expect(categoryFits(lists, 'Gaji', 'in')).toBe(true);
+    expect(categoryFits(lists, 'Gaji', 'out')).toBe(false);
+    expect(categoryFits(lists, 'Penyesuaian', 'in')).toBe(true); // a fixed category
+    expect(categoryFits(lists, '', 'in')).toBe(true);
+  });
+  it('a rule made from a purchase does not categorise the refund from the same shop', () => {
+    const rules = [{ id: 'r1', field: 'description', pattern: 'SHOPEE', category: 'Belanja', auto_approve: true }];
+    expect(matchRule({ description: 'SHOPEE', direction: 'out' }, rules, fits)).toMatchObject({ category: 'Belanja' });
+    expect(matchRule({ description: 'SHOPEE REFUND', direction: 'in' }, rules, fits)).toBeNull();
+    expect(matchRule({ description: 'SHOPEE REFUND', direction: 'in' }, rules)).toMatchObject({ category: 'Belanja' }); // without the check: the old behaviour
+  });
+  it('the sync planner: the refund e-mail waits in Review, the purchase is categorised', () => {
+    const accounts = [{ stream: 'BCA', type: 'Spending', institution: 'BCA', match_hint: '1111222233', owner: 'Me' }];
+    const config = { owner: 'Me', ownerNames: [], categories: { transfer: 'trf', fee: 'Biaya Admin', dividend: 'Dividen' }, fits };
+    const rules = [{ id: 'r1', field: 'description', pattern: 'SHOPEE', category: 'Belanja', auto_approve: true }];
+    const ev = (direction) => ({ type: 'payment', direction, date: '2026-11-05', time: '10:00:00', amount: 100000, fee: 0, account: { institution: 'BCA', hint: '2233' }, counterparty: { name: 'SHOPEE' }, description: 'SHOPEE', details: '', refNo: '' });
+    const mail = (id, direction) => ({ id, from: 'bank@example.com', epochMs: Date.parse('2026-11-05T03:00:00Z'), gmail: 'me@example.com', result: { status: 'ok', parser: 't', events: [ev(direction)] } });
+    const run = (direction) => planSync({ emails: [mail(`e-${direction}`, direction)], existing: [], accounts, rules, config, nowIso: '2026-11-10T00:00:00Z' }).add[0];
+    expect(run('out')).toMatchObject({ category: 'Belanja', status: 'approved' });
+    expect(run('in')).toMatchObject({ category: '', status: 'pending' });
+  });
+});
+
+describe('what the API accepts for a category and an account', () => {
+  const setup = () => {
+    const store = memoryStore();
+    store.t[TABS.accounts].push({ stream: 'OVO', type: 'Spending', owner: 'Dewi', opening_balance: 0 });
+    store.t[TABS.transactions].push(
+      { id: 'p1', date: '2026-10-08', time: '', direction: 'in', amount: 50000, stream: 'BCA', category: '', status: 'pending', description: 'REFUND TOKO' },
+      { id: 'p2', date: '2026-10-08', time: '', direction: 'out', amount: 70000, stream: 'BCA', category: '', status: 'pending', description: 'SHOPEE A' },
+      { id: 'p3', date: '2026-10-09', time: '', direction: 'in', amount: 20000, stream: 'BCA', category: '', status: 'pending', description: 'SHOPEE A' },
+    );
+    return { store, api: createApi(store, { now: oct9 }) };
+  };
+  const rowOf = (store, id) => store.t[TABS.transactions].find((r) => r.id === id);
+
+  it('approving money in with an expense category is refused; an income category is fine', () => {
+    const { api } = setup();
+    expect(() => api.approve({ id: 'p1', category: 'Makan' })).toThrow(/not for money in/);
+    expect(() => api.approve({ id: 'p1', category: 'Pemasukan Lainnya' })).not.toThrow();
+  });
+  it('an edit that makes the category not fit the direction is refused; both changed together is fine', () => {
+    const { api } = setup();
+    expect(() => api.update({ id: 'g', fields: { category: 'Makan' } })).toThrow(/not for money in/); // the salary row is money in
+    expect(() => api.update({ id: 'g', fields: { direction: 'out', category: 'Makan' } })).not.toThrow();
+  });
+  it('"always" files only the other rows the category fits (a waiting refund is not swept into an expense category)', () => {
+    const { store, api } = setup();
+    const r = api.approve({ id: 'p2', category: 'Makan', always: true });
+    expect(r.alsoIds).toEqual([]);
+    expect(rowOf(store, 'p3')).toMatchObject({ status: 'pending', category: '' });
+  });
+  it('a statement row of money in keeps no expense category: it waits in Review', () => {
+    const { store, api } = setup();
+    api.importStatement({ stream: 'BCA', rows: [{ date: '2026-10-08', description: 'REFUND SHOPEE', amount: 50000, direction: 'in', category: 'Makan' }] });
+    expect(store.t[TABS.transactions].find((r) => r.source === 'import')).toMatchObject({ status: 'pending', category: '' });
+  });
+  it('moving a row to another person\'s account makes it theirs (approving into it, and editing)', () => {
+    const { store, api } = setup();
+    api.update({ id: 'g', fields: { stream: 'OVO' } });
+    expect(rowOf(store, 'g').owner).toBe('Dewi');
+    api.approve({ id: 'p2', category: 'Makan', stream: 'OVO' });
+    expect(rowOf(store, 'p2').owner).toBe('Dewi');
+  });
+});
+
+describe('days counted back from "today" on a server in UTC', () => {
+  // The Worker's "today" is a Date whose getters read Jakarta time (UTC+7): 6 Oct 22:00 UTC is 7 Oct 05:00 there.
+  class Jakarta extends Date {
+    #wall() { return new Date(this.getTime() + 7 * 3600000); }
+    getFullYear() { return this.#wall().getUTCFullYear(); }
+    getMonth() { return this.#wall().getUTCMonth(); }
+    getDate() { return this.#wall().getUTCDate(); }
+  }
+  const early = () => new Jakarta(Date.UTC(2026, 9, 6, 22, 0));
+  const inUtc = (fn) => { const was = process.env.TZ; process.env.TZ = 'UTC'; try { return fn(); } finally { if (was === undefined) delete process.env.TZ; else process.env.TZ = was; } };
+
+  it('the Review "recently filed by a rule" window starts 7 Jakarta days back (30 Sep), not 29 Sep', async () => {
+    const { reviewItems } = await import('../src/core/app.js');
+    const auto = (id, date) => ({ id, date, time: '', status: 'approved', updated_by: 'sync', rule_id: 'r', description: id });
+    const r = inUtc(() => reviewItems([auto('in', '2026-09-30'), auto('out', '2026-09-29')], [], { today: early() }));
+    expect(r.recentAuto.map((x) => x.id)).toEqual(['in']);
+  });
+  it('the weekly summary covers the 7 Jakarta days before today', async () => {
+    const { weeklySummary } = await import('../src/core/summary.js');
+    const w = inUtc(() => weeklySummary({ rows: [], cats: { income: [], expense: [] }, budgets: [], recurring: { items: [] }, today: early() }));
+    expect([w.from, w.to]).toEqual(['2026-09-30', '2026-10-06']);
+  });
+  it('the usual entries look back 90 Jakarta days (to 9 Jul)', async () => {
+    const { usualEntries } = await import('../src/core/quick.js');
+    const manual = (description, date) => ({ id: `${description}${date}`, description, date, status: 'approved', source: 'manual', direction: 'out', amount: 5000, stream: 'BCA', category: 'Makan' });
+    const u = inUtc(() => usualEntries([manual('kopi lama', '2026-07-08'), { ...manual('kopi lama', '2026-07-08'), id: 'lama2' }, manual('kopi baru', '2026-07-09'), manual('kopi baru', '2026-07-20')], { today: early() }));
+    expect(u.map((x) => x.description.toLowerCase())).toEqual(['kopi baru']);
   });
 });

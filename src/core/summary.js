@@ -1,7 +1,6 @@
 // The weekly summary email: what went out last week, what waits, budgets running over, and the
 // repeating charges due in the coming week. Pure (data in, HTML out); gas/weekly.js sends it.
 
-const DAY = 86400000;
 const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const num = (v) => Number(v) || 0;
 
@@ -9,8 +8,8 @@ const num = (v) => Number(v) || 0;
  * @param {{rows, cats: {income, expense}, budgets: {category, monthly_budget}[], recurring: {items}, today: Date, bigAmount?: number}} input
  */
 export function weeklySummary({ rows, cats, budgets, recurring, today, bigAmount = 0, claims = [], warranties = [], members = [] }) {
-  const from = isoOf(new Date(today.getTime() - 7 * DAY));
-  const to = isoOf(new Date(today.getTime() - DAY));
+  const from = isoOf(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 7));
+  const to = isoOf(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1));
   const exp = new Set(cats.expense);
   const inc = new Set(cats.income);
   const week = rows.filter((r) => r.status === 'approved' && String(r.date).slice(0, 10) >= from && String(r.date).slice(0, 10) <= to);

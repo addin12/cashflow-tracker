@@ -32,9 +32,9 @@ function memoryStore() {
 }
 
 let html; let dom; let doc;
-const net = { failing: new Set() };
+const net = { failing: new Set(), once: new Set(), calls: [] };
 beforeAll(async () => { html = await buildUiHtml(); });
-afterEach(() => { if (dom) dom.window.close(); dom = null; net.failing.clear(); });
+afterEach(() => { if (dom) dom.window.close(); dom = null; net.failing.clear(); net.once.clear(); net.calls.length = 0; });
 
 async function until(fn, what, ms = 4000) {
   for (const end = Date.now() + ms; Date.now() < end;) { if (fn()) return; await new Promise((r) => setTimeout(r, 10)); }
@@ -55,6 +55,8 @@ async function open(who) {
       window.fetch = async (url, init = {}) => {
         const name = String(url).replace('/api/', '');
         const args = JSON.parse(init.body || '{}');
+        net.calls.push(name);
+        if (net.once.delete(name)) return { ok: false, status: 500, json: async () => ({ error: `${name} failed once` }) };
         if (net.failing.has(name)) return { ok: false, status: 500, json: async () => ({ error: `${name} failed` }) };
         try { return { ok: true, status: 200, json: async () => ({ data: api[name](args) }) }; } catch (e) { return { ok: false, status: 500, json: async () => ({ error: e.message }) }; }
       };
@@ -143,5 +145,53 @@ describe('deleting a transfer on screen', () => {
     click(doc.querySelector('[data-action=delete]'));
     await until(() => !list().includes('TRF KELUAR') && !list().includes('TRF MASUK'), 'both sides gone from the list');
     await until(() => store.t[TABS.transactions].every((r) => r.transfer_id !== 'tx9'), 'both sides gone from the data');
+  }, 15000);
+});
+
+describe('a save that fails', () => {
+  it('Add: what was typed goes back into the form (it was cleared first, and lost)', async () => {
+    await open('');
+    click(doc.querySelector('.nav [data-tab=add]'));
+    await until(() => doc.querySelector('form[data-form=add] [name=amount]'), 'the Add form');
+    const form = doc.querySelector('form[data-form=add]');
+    form.querySelector('[name=amount]').value = '12000';
+    form.querySelector('[name=description]').value = 'KOPI TEST';
+    const cat = form.querySelector('[name=category]');
+    cat.value = [...cat.options].find((o) => o.value).value;
+    form.querySelector('[name=stream]').value = 'BCA';
+    net.failing.add('add');
+    form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+    await until(() => net.calls.includes('add'), 'the save');
+    await until(() => form.querySelector('[name=amount]').value === '12000', 'the amount back in the form');
+    expect(form.querySelector('[name=description]').value).toBe('KOPI TEST');
+    expect(form.querySelector('[name=category]').value).toBe(cat.value);
+  }, 15000);
+});
+
+describe('a number the browser cannot read', () => {
+  it('is not saved as empty: the form says so and nothing is sent (it used to delete the value and say "saved")', async () => {
+    await open('');
+    click(doc.querySelector('.nav [data-tab=settings]'));
+    await until(() => doc.querySelector('[data-action=setsection]'), 'the settings sections');
+    for (let i = 0; i < doc.querySelectorAll('[data-action=setsection]').length && !doc.querySelector('form[data-form=config] [name=big_amount]'); i += 1) { click(doc.querySelectorAll('[data-action=setsection]')[i]); await sleep(200); } // the section with the preferences
+    await until(() => doc.querySelector('form[data-form=config] [name=big_amount]'), 'the preferences form');
+    const form = doc.querySelector('form[data-form=config]');
+    const input = form.querySelector('[name=big_amount]');
+    Object.defineProperty(input, 'validity', { value: { badInput: true } }); // what a browser reports for "1.500.000" typed into type=number
+    net.calls.length = 0;
+    form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+    await sleep(300);
+    expect(net.calls).not.toContain('saveConfig');
+    expect(form.querySelector('.state').textContent).toMatch(/angka/);
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+  }, 15000);
+});
+
+describe('starting the app', () => {
+  it('one of the first requests failing once does not stop the start (each is tried again)', async () => {
+    net.once.add('bootstrap');
+    await open('');
+    expect(doc.querySelector('.card.empty.error')).toBeNull();
+    expect(net.calls.filter((n) => n === 'bootstrap').length).toBeGreaterThanOrEqual(2);
   }, 15000);
 });

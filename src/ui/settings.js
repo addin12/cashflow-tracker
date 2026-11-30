@@ -5,7 +5,7 @@ import { svgIcon } from './icons.js';
 import { setAll } from './data.js';
 import { dateLabel, esc, locale, rp } from './format.js';
 import { assetsForm, balanceForm, cardsForm, goalsForm, importForm, plansForm, previewRule } from './forms.js';
-import { accountOptions, categoryOptions, field, setView, skeleton, streamLabel } from './render.js';
+import { accountOptions, badNumber, categoryOptions, field, fieldMessage, setView, skeleton, streamLabel } from './render.js';
 import { call, save } from './server.js';
 import { $$, T, state } from './state.js';
 import { shownOrder } from './accountorder.js';
@@ -187,6 +187,8 @@ ${sections[open]}
 export async function saveForm(form, name, payload, after) {
   const btn = form.querySelector('button[type=submit]');
   const st = form.querySelector('.state');
+  const bad = badNumber(form); // saved as empty, a number the browser cannot read would delete the value (a budget) and still say "saved"
+  if (bad) { st.className = 'state bad'; st.textContent = T.errNumber; fieldMessage(bad, T.errNumber); bad.focus(); return; }
   btn.disabled = true;
   st.className = 'state'; st.textContent = T.saving;
   try {

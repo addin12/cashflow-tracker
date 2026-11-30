@@ -98,9 +98,11 @@ export async function refresh() {
     state.dashByMonth = {};
     absorb(fresh);
     if (state.all) {
-      const r = await call('list', { limit: 1000000 });
-      if (net.seq !== mine) return;
-      setAll(r.rows);
+      try {
+        const r = await call('list', { limit: 1000000 });
+        if (net.seq !== mine) return;
+        setAll(r.rows);
+      } catch (e) { state.allStale = true; } // the list is fetched again when shown, and what was absorbed is drawn anyway
     }
     repaint();
   } catch (e) {

@@ -25,6 +25,18 @@ export function categoryLists(slots, fixed = ['Penyesuaian', 'trf ke bank lain']
 }
 
 /**
+ * Does a category suit the direction of money? Income categories take money in, expense categories money out, the fixed ones (adjustment, transfer) either.
+ * A refund that took an expense category counted as neither income nor a smaller expense. A category nobody knows fits (nothing to judge by).
+ * @param {{income: string[], expense: string[]}} lists  @param {'in'|'out'} direction
+ */
+export function categoryFits(lists, category, direction) {
+  if (!category) return true;
+  if (direction === 'in') return !lists.expense.includes(category) || lists.income.includes(category);
+  if (direction === 'out') return !lists.income.includes(category) || lists.expense.includes(category);
+  return true;
+}
+
+/**
  * Month totals as the CASHFLOW tab shows them. `month` = 'YYYY-MM'. With `range` ({from, to},
  * inclusive YYYY-MM-DD) the month is that date range instead, e.g. a payday period.
  */
@@ -69,7 +81,7 @@ export function budgetPerDay(balances, today, paydayDay) {
 
 /** Everything the Review screen shows. */
 export function reviewItems(rows, inboxLog, { today, recentDays = 7 }) {
-  const since = isoDate(new Date(today.getTime() - recentDays * 86400000));
+  const since = isoDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() - recentDays));
   const pending = rows.filter((r) => r.status === 'pending').sort((a, b) => cmp(`${b.date}${b.time}`, `${a.date}${a.time}`));
   const recentAuto = rows
     .filter((r) => approved(r) && r.updated_by === 'sync' && r.rule_id && String(r.date) >= since)

@@ -145,7 +145,7 @@ export function planSync({ emails, existing, accounts, rules, config, nowIso }) 
         if (ev.name) changes.description = ev.name;
         // Its category came from a generic rule (APPLE.COM, TOKOPEDIA…): look again with the shop's name.
         if (ev.recheck !== false && target.updated_by === 'sync') {
-          const rule = matchRule({ ...target, ...changes }, rules);
+          const rule = matchRule({ ...target, ...changes }, rules, config.fits);
           if (rule) {
             Object.assign(changes, { category: rule.category, rule_id: rule.id || '', status: rule.autoApprove ? 'approved' : 'pending' });
             if (rule.id) ruleHits[rule.id] = (ruleHits[rule.id] || 0) + 1;
@@ -222,7 +222,7 @@ export function planSync({ emails, existing, accounts, rules, config, nowIso }) 
         push(base(email, ev, { id, stream: src, details: [ev.details, 'Ke/dari rekening sendiri yang belum terdaftar di Accounts'].filter(Boolean).join(' · ') }));
       } else {
         const row = base(email, ev, { id, stream: src });
-        const rule = matchRule(row, rules);
+        const rule = matchRule(row, rules, config.fits);
         if (rule) {
           row.category = rule.category;
           row.rule_id = rule.id || '';

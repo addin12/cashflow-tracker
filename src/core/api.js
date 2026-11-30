@@ -21,6 +21,7 @@ import {
   manualRows, balanceCorrection, renamedCategories, budgetUsage, filterTransactions, isoDate, newId, suggestBudgets, bigSpends, newestFromEmail, dailySpending, rowView,
 } from './app.js';
 import { compileRule, ruleUpdates } from './rules.js';
+import { categoryFits } from './app.js';
 import { convertibleTopups, linkableTransfers, topupsByWallet } from './transfers.js';
 import { staleSyncs } from './synchealth.js';
 import { unknownAccounts, adoptRows } from './newaccounts.js';
@@ -80,6 +81,7 @@ export function createApi(store, env) {
     return r;
   };
   // The two sides of a transfer share one fate: deleting, ignoring or restoring one does the same to the other (one side alone is money from nowhere).
+  const fits = (category, direction) => categoryFits(cats(), category, direction); // money in does not take an expense category, nor money out an income one
   const sidesOf = (row) => (row.transfer_id ? rows().filter((r) => r.transfer_id === row.transfer_id) : [row]);
   const allCategories = () => { const c = cats(); return new Set([...c.income, ...c.expense, ...c.fixed]); };
   const touch = (changes) => ({ ...changes, updated_by: owner() || 'app', updated_at: nowIso() });
@@ -276,12 +278,12 @@ export function createApi(store, env) {
     review() {
       const all = rows();
       const r = reviewItems(all, ownMailLog(), { today: now() });
-      return { ...r, pending: withFirst(r.pending, firstIds(all)), salary: salaries(all), day: dayState(all), ruleable: ruleUpdates(all, store.read(TABS.rules)).length, linkable: linkableTransfers(ownRows(all)), topups: topupsByWallet(convertibleTopups(ownRows(all), accounts())) };
+      return { ...r, pending: withFirst(r.pending, firstIds(all)), salary: salaries(all), day: dayState(all), ruleable: ruleUpdates(all, store.read(TABS.rules), fits).length, linkable: linkableTransfers(ownRows(all)), topups: topupsByWallet(convertibleTopups(ownRows(all), accounts())) };
     },
 
     /** Runs the rules over the pending rows that have an account: categories filled, auto-approving rules approve. */
     applyRules() {
-      const updates = ruleUpdates(rows(), store.read(TABS.rules));
+      const updates = ruleUpdates(rows(), store.read(TABS.rules), fits);
       if (updates.length) store.update(TABS.transactions, updates.map((u) => ({ id: u.id, changes: touch(u.changes) })));
       return { ok: true, changed: updates.length };
     },
@@ -396,12 +398,13 @@ export function createApi(store, env) {
       if (!allCategories().has(category)) throw new Error(`unknown category ${category}`);
       const s = stream || row.stream;
       if (!accounts().some((a) => a.stream === s)) throw new Error('choose an account');
-      store.update(TABS.transactions, [{ id, changes: touch({ category, stream: s, status: 'approved' }) }]);
+      if (!fits(category, row.direction)) throw new Error(`category ${category} is not for money ${row.direction === 'in' ? 'in' : 'out'}`);
+      store.update(TABS.transactions, [{ id, changes: touch({ category, stream: s, status: 'approved', ...(s !== row.stream ? { owner: ownerOfStream(s) } : {}) }) }]);
       let alsoIds = [];
       if (always && row.description) {
         const rule = ruleFromApproval(row, category, newId('r'), owner(), nowIso());
         store.append(TABS.rules, [rule]);
-        const others = pendingMatching(rows(), compileRule(rule)).filter((r) => r.id !== id);
+        const others = pendingMatching(rows(), compileRule(rule)).filter((r) => r.id !== id && fits(category, r.direction));
         store.update(TABS.transactions, others.map((r) => ({ id: r.id, changes: touch({ category, status: 'approved', rule_id: rule.id }) })));
         alsoIds = others.map((r) => r.id);
       }
@@ -427,7 +430,7 @@ export function createApi(store, env) {
     },
 
     update({ id, fields }) {
-      findRow(id);
+      const row = findRow(id);
       const changes = {};
       for (const k of PUBLIC_FIELDS) if (fields && k in fields) changes[k] = fields[k];
       if ('amount' in changes) {
@@ -439,6 +442,9 @@ export function createApi(store, env) {
       if ('stream' in changes && !accounts().some((a) => a.stream === changes.stream)) throw new Error('unknown account');
       if ('direction' in changes && !['in', 'out'].includes(changes.direction)) throw new Error('direction must be in or out');
       if ('status' in changes && !STATUS.includes(changes.status)) throw new Error('unknown status');
+      const final = { ...row, ...changes };
+      if (('category' in changes || 'direction' in changes) && !fits(final.category, final.direction)) throw new Error(`category ${final.category} is not for money ${final.direction === 'in' ? 'in' : 'out'}`);
+      if ('stream' in changes) changes.owner = ownerOfStream(changes.stream); // the row belongs to whoever owns the account it moved to
       if ('date' in changes && !realDate(changes.date)) throw new Error('date must be YYYY-MM-DD');
       store.update(TABS.transactions, [{ id, changes: touch(changes) }]);
       return { ok: true };
@@ -764,10 +770,11 @@ export function createApi(store, env) {
         if (!(amount > 0) || !Number.isFinite(amount)) throw new Error(`row ${i + 1}: amount must be more than 0`);
         if (r.direction !== 'in' && r.direction !== 'out') throw new Error(`row ${i + 1}: direction must be in or out`);
         if (r.category && !known.has(r.category)) throw new Error(`row ${i + 1}: unknown category ${r.category}`);
+        const cat = r.category && fits(r.category, r.direction) ? r.category : ''; // a refund keeps no expense category: it waits in Review
         return {
-          id: newId('i'), date: r.date, time: '', owner: owner(), stream, direction: r.direction, amount, category: r.category || '',
+          id: newId('i'), date: r.date, time: '', owner: owner(), stream, direction: r.direction, amount, category: cat,
           description: String(r.description || '').slice(0, 200), details: 'Mutasi', source: 'import', sender: '', gmail: '', gmail_id: '',
-          ref_no: `import:${batch}`, status: r.category ? 'approved' : 'pending', transfer_id: '', rule_id: '', updated_by: owner() || 'app', updated_at: nowIso(),
+          ref_no: `import:${batch}`, status: cat ? 'approved' : 'pending', transfer_id: '', rule_id: '', updated_by: owner() || 'app', updated_at: nowIso(),
         };
       });
       store.append(TABS.transactions, added);
@@ -1075,7 +1082,7 @@ export function createApi(store, env) {
       if (adopt.length) {
         store.update(TABS.transactions, adopt.map((u) => ({ id: u.id, changes: touch(u.changes) })));
         const ids = new Set(adopt.map((u) => String(u.id)));
-        const settle = ruleUpdates(rows().filter((r) => ids.has(String(r.id))), store.read(TABS.rules));
+        const settle = ruleUpdates(rows().filter((r) => ids.has(String(r.id))), store.read(TABS.rules), fits);
         if (settle.length) store.update(TABS.transactions, settle.map((u) => ({ id: u.id, changes: touch(u.changes) })));
       }
       return { ok: true, adopted: adopt.length };

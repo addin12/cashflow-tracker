@@ -114,7 +114,8 @@ export function notesFromEmail(subject, text) {
  * category: one tap on Add instead of filling the form.
  */
 export function usualEntries(rows, { today, days = 90, limit = 6 }) {
-  const since = new Date(today.getTime() - days * 86400000).toISOString().slice(0, 10);
+  const from = new Date(today.getFullYear(), today.getMonth(), today.getDate() - days);
+  const since = `${from.getFullYear()}-${String(from.getMonth() + 1).padStart(2, '0')}-${String(from.getDate()).padStart(2, '0')}`;
   const by = new Map();
   for (const r of rows) {
     if (r.status !== 'approved' || !['manual', 'note'].includes(r.source) || !r.description || String(r.date).slice(0, 10) < since) continue;

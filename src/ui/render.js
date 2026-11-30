@@ -97,6 +97,9 @@ export function fieldMessage(input, msg) {
   return !msg;
 }
 
+/** A number field whose text the browser cannot read as a number (type=number gives '' for "1.500.000"): saved as empty it would delete the value. */
+export const badNumber = (form) => [...form.querySelectorAll('input[type=number]')].find((i) => i.validity && i.validity.badInput);
+
 export const field = (label, control, { help = '', wide = false } = {}) => `<label class="field${wide ? ' wide' : ''}"><span>${esc(label)}</span>${control}${help ? `<small>${esc(help)}</small>` : ''}<em class="msg" role="alert"></em></label>`;
 
 export function syncLine() {

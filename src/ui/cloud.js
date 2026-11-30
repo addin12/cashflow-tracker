@@ -2,8 +2,15 @@
 // The Worker answers each call in a small share of CPU, so the big start-up and the home screen are fetched as several requests and put together here.
 
 const post = async (name, payload) => {
-  const res = await fetch(`/api/${name}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload || {}), credentials: 'same-origin' });
-  const r = await res.json().catch(() => ({ error: `the server answered ${res.status}` }));
+  // a request that hangs (a phone in a lift) is given up after 20 s: it would keep every later refresh waiting
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 20000);
+  let res;
+  let r;
+  try {
+    res = await fetch(`/api/${name}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload || {}), credentials: 'same-origin', signal: ctl.signal });
+    r = await res.json().catch(() => ({ error: `the server answered ${res.status}` }));
+  } finally { clearTimeout(timer); }
   if (!res.ok || r.error) { const e = new Error(r.error || `the server answered ${res.status}`); e.retry = res.status === 503; throw e; }
   return r.data;
 };
@@ -13,7 +20,9 @@ const dashboard = async (payload) => Object.assign({}, ...(await Promise.all(['m
 
 /** What the whole-page "init" of the Google version holds, from separate calls. */
 const init = async () => {
-  const [boot, review, home, incoming] = await Promise.all([post('bootstrap', {}), post('review', {}), dashboard({}), post('incoming', {})]);
+  // each part is a read: tried once more before the whole start fails
+  const again = (f) => f().catch(() => f());
+  const [boot, review, home, incoming] = await Promise.all([again(() => post('bootstrap', {})), again(() => post('review', {})), again(() => dashboard({})), again(() => post('incoming', {}))]);
   return { at: new Date().toISOString(), boot, review, dashboard: home, incoming };
 };
 

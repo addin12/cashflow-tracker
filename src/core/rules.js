@@ -13,10 +13,11 @@ export function compileRule(rule) {
 const truthy = (v) => v === true || /^(true|ya|yes|1|✓)$/i.test(String(v).trim());
 
 /** @returns {object|null} the first matching rule (with `autoApprove` as a boolean) */
-export function matchRule(row, rules) {
+export function matchRule(row, rules, fits) {
   for (const r of rules) {
     const c = r.re !== undefined ? r : compileRule(r);
     if (!c.re || !c.category) continue;
+    if (fits && !fits(c.category, row.direction)) continue; // `fits(category, direction)`: a refund (money in) does not take the category of the purchase
     const field = String(c.field || 'description').toLowerCase();
     const text = field === 'details' ? row.details : field === 'any' ? `${row.description} ${row.details}` : row.description;
     if (c.re.test(String(text || ''))) return { ...c, autoApprove: truthy(c.auto_approve) };
@@ -35,13 +36,13 @@ export function literalPattern(text) {
  * it already has a category). Rows that wait for an account at sync time are the usual case.
  * @returns {{id: string, changes: object}[]}
  */
-export function ruleUpdates(rows, rules) {
+export function ruleUpdates(rows, rules, fits) {
   const compiled = rules.map(compileRule);
   const byId = new Map(compiled.map((r) => [String(r.id), r]));
   const out = [];
   for (const r of rows) {
     if (r.status !== 'pending' || !r.stream) continue;
-    const rule = r.category ? byId.get(String(r.rule_id)) : matchRule(r, compiled);
+    const rule = r.category ? byId.get(String(r.rule_id)) : matchRule(r, compiled, fits);
     const changes = {};
     if (!r.category && rule) { changes.category = rule.category; changes.rule_id = rule.id || ''; }
     const auto = rule && (rule.autoApprove !== undefined ? rule.autoApprove : truthy(rule.auto_approve));

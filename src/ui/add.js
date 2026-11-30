@@ -149,6 +149,9 @@ export function submitAdd(form) {
   state.allStale = true;
   save('add', { kind: k, ...d, amount })
     .then(() => { if ($('#addState') === st) { st.className = 'state ok'; st.textContent = `✓ ${T.addedNamed(label)}`; } })
-    .catch((e) => { if ($('#addState') === st) { st.className = 'state bad'; st.textContent = `${T.notSaved}: ${e.message}`; } toast(`${T.notSaved}: ${label} (${e.message})`, { kind: 'bad' }); });
+    .catch((e) => {
+      // the entry goes back into the form (if nothing new was typed meanwhile): a failed save must not lose it
+      if (form.isConnected && !el('amount').value) { el('amount').value = d.amount; el('description').value = d.description || ''; el('details').value = d.details || ''; if (el('category') && d.category) el('category').value = d.category; showCalc(el('amount')); }
+      if ($('#addState') === st) { st.className = 'state bad'; st.textContent = `${T.notSaved}: ${e.message}`; } toast(`${T.notSaved}: ${label} (${e.message})`, { kind: 'bad' }); });
   el('amount').focus();
 }
