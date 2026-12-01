@@ -9,6 +9,14 @@ import { $, T } from './state.js';
 
 export const NEWS = [
   {
+    key: '2026-12-01-2',
+    title: { id: 'Langganan lebih tepat', en: 'More accurate subscriptions' },
+    body: {
+      id: 'Pembayaran kecil dan transfer ke orang tidak lagi dianggap langganan hanya karena berulang tiap bulan. Tagihan, pulsa dan internet, langganan, dan iuran tetap terdeteksi.',
+      en: 'Small payments and transfers to people are no longer taken for subscriptions just because they repeat each month. Bills, phone and internet, subscriptions and dues are still found.',
+    },
+  },
+  {
     key: '2026-12-01-1',
     title: { id: 'Rekening dolar', en: 'Dollar accounts' },
     body: {
