@@ -240,3 +240,18 @@ describe('small things that used to lose work or mislead', () => {
     expect(doc.querySelector('#view').textContent).toContain('fcm.googleapis.com 403');
   }, 15000);
 });
+
+describe('the currency of an account on the Settings screen', () => {
+  it('can be set to US dollars and is saved with the account', async () => {
+    const store = await open('');
+    click(doc.querySelector('.nav button[data-tab=settings]'));
+    await until(() => doc.querySelector('[data-action=setsection]'), 'the settings sections');
+    for (let i = 0; i < doc.querySelectorAll('[data-action=setsection]').length && !doc.querySelector('form[data-form=accounts] select[data-a=currency]'); i += 1) { click(doc.querySelectorAll('[data-action=setsection]')[i]); await sleep(200); }
+    await until(() => doc.querySelector('form[data-form=accounts] select[data-a=currency]'), 'the account form with its currency choice');
+    const form = doc.querySelector('form[data-form=accounts]');
+    expect([...form.querySelector('select[data-a=currency]').options].map((o) => o.value)).toEqual(['', 'USD']);
+    form.querySelector('select[data-a=currency]').value = 'USD';
+    form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
+    await until(() => store.t[TABS.accounts].some((a) => a.currency === 'USD'), 'the saved account', 3000);
+  }, 15000);
+});

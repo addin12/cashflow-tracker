@@ -840,6 +840,8 @@ button.tile { cursor: pointer; }
 .acct .cat-ic .ico, .acct .cat-ic svg { width: 16px; height: 16px; }
 .acct .an { font-size: 14px; color: var(--ink-2); line-height: 1.25; overflow-wrap: anywhere; }
 .acct b { grid-column: 2; font-size: 16px; font-weight: 600; white-space: nowrap; }
+/* The Settings card of one account has both classes: without this the tile rule above makes it a narrow two-column grid (the fields squeezed, the delete button beside them). */
+.acct-row.acct { display: block; padding: 16px; min-height: 0; cursor: default; background: none; border: 1px solid var(--line); }
 .cat-row, .lrow { min-height: 52px; padding: 9px 0; }
 .section-title { margin: 20px 0 8px; font-size: 20px; }
 .more-title { display: none; }

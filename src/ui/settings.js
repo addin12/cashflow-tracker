@@ -74,6 +74,7 @@ export async function viewSettings(local) {
         ${field(T.accountName, `<input data-a="stream" value="${esc(a.stream)}">`)}
         ${field(T.accountType, `<select data-a="type"><option value="Spending" ${a.type === 'Spending' ? 'selected' : ''}>${esc(T.typeSpending)}</option><option value="Saving" ${a.type === 'Saving' ? 'selected' : ''}>${esc(T.typeSaving)}</option></select>`)}
         ${field(T.bank, `<input data-a="institution" value="${esc(a.institution)}">`, { help: T.optional })}
+        ${field(T.accountCurrency, `<select data-a="currency"><option value="" ${a.currency === 'USD' ? '' : 'selected'}>${esc(T.currencyIdr)}</option><option value="USD" ${a.currency === 'USD' ? 'selected' : ''}>${esc(T.currencyUsd)}</option></select>`, { help: T.accountCurrencyHelp })}
         ${(state.boot.members || []).length > 1 ? field(T.accountOwner, `<select data-a="owner">${state.boot.members.map((n) => `<option ${n === (a.owner || state.boot.members[0]) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`, { help: T.accountOwnerHelp }) : ''}
         ${field(T.openingBalance, `<input data-a="opening_balance" type="number" inputmode="decimal" step="any" value="${esc(a.opening_balance)}">`)}
         ${field(T.hints, `<input data-a="match_hint" value="${esc(a.match_hint)}">`, { help: T.hintsHelp, wide: true })}
