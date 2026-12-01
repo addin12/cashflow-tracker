@@ -43,7 +43,7 @@ async function until(fn, what, ms = 4000) {
 const click = (el) => el.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function open(who, cfgExtra = {}, rowsExtra = []) {
+async function open(who, cfgExtra = {}, rowsExtra = [], storage = {}) {
   const store = memoryStore();
   Object.assign(store.cfg, cfgExtra);
   store.t[TABS.transactions].push(...rowsExtra);
@@ -53,7 +53,7 @@ async function open(who, cfgExtra = {}, rowsExtra = []) {
     beforeParse(window) {
       window.confirm = () => true;
       if (who) window.localStorage.setItem('cashflow.view.v1', JSON.stringify({ who }));
-      window.localStorage.setItem('cashflow.tour.v1', '1');
+      window.localStorage.setItem('cashflow.tour.v1', '1'); window.localStorage.setItem('cashflow.news.v1', JSON.stringify({ seen: '9999' }));
       window.fetch = async (url, init = {}) => {
         const name = String(url).replace('/api/', '');
         const args = JSON.parse(init.body || '{}');
@@ -62,6 +62,7 @@ async function open(who, cfgExtra = {}, rowsExtra = []) {
         if (net.failing.has(name)) return { ok: false, status: 500, json: async () => ({ error: `${name} failed` }) };
         try { return { ok: true, status: 200, json: async () => ({ data: api[name](args) }) }; } catch (e) { return { ok: false, status: 500, json: async () => ({ error: e.message }) }; }
       };
+      for (const [k, v] of Object.entries(storage)) { if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); } // a test can start from another state of the device
       Object.defineProperty(window.navigator, 'language', { value: 'id-ID' });
     },
   });
@@ -254,4 +255,60 @@ describe('the currency of an account on the Settings screen', () => {
     form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
     await until(() => store.t[TABS.accounts].some((a) => a.currency === 'USD'), 'the saved account', 3000);
   }, 15000);
+});
+
+describe('"Yang baru": the pop-up with the big changes', () => {
+  const NEWS_KEY = 'cashflow.news.v1';
+  const popup = () => doc.querySelector('#modal .sheet.news');
+  const seenKey = () => JSON.parse(dom.window.localStorage.getItem(NEWS_KEY) || 'null');
+  const dashboard = async () => { click(doc.querySelector('.nav button[data-tab=dashboard]')); await sleep(400); };
+
+  it('a person who already uses the app sees the entries once; "Mengerti" closes it and it does not come back', async () => {
+    await open('', {}, [], { [NEWS_KEY]: null });
+    await dashboard();
+    await until(() => popup(), 'the pop-up');
+    expect([...popup().querySelectorAll('.news-item h3')].map((h) => h.textContent)).toEqual(['Rekening dolar', 'Transfer dihapus dua sisi', 'Notifikasi di iPhone']);
+    click(popup().querySelector('[data-action=newsok]'));
+    await sleep(200);
+    expect(popup()).toBeNull();
+    expect(seenKey()).toEqual({ seen: '2026-12-01-1' });
+    click(doc.querySelector('.nav button[data-tab=transactions]'));
+    await sleep(200);
+    await dashboard();
+    expect(popup()).toBeNull();
+  }, 20000);
+
+  it('after an older visit only the newer entries are shown', async () => {
+    await open('', {}, [], { [NEWS_KEY]: JSON.stringify({ seen: '2026-11-16-1' }) });
+    await dashboard();
+    await until(() => popup(), 'the pop-up');
+    expect([...popup().querySelectorAll('.news-item h3')].map((h) => h.textContent)).toEqual(['Rekening dolar', 'Transfer dihapus dua sisi']);
+  }, 20000);
+
+  it('a first visit sees the tour, not the list, and the list counts as seen', async () => {
+    await open('', {}, [], { [NEWS_KEY]: null, 'cashflow.tour.v1': null });
+    await dashboard();
+    await until(() => doc.querySelector('#modal .sheet.tour'), 'the tour');
+    expect(popup()).toBeNull();
+    expect(seenKey()).toEqual({ seen: '2026-12-01-1' });
+  }, 20000);
+
+  it('is in English when the app is', async () => {
+    await open('', { language: 'en' }, [], { [NEWS_KEY]: null });
+    await dashboard();
+    await until(() => popup(), 'the pop-up');
+    expect(popup().querySelector('.news-item h3').textContent).toBe('Dollar accounts');
+    expect(popup().querySelector('[data-action=newsok]').textContent).toBe('Got it');
+  }, 20000);
+
+  it('Settings can show the latest entries again', async () => {
+    await open('');
+    click(doc.querySelector('.nav button[data-tab=settings]'));
+    await until(() => doc.querySelector('[data-action=setsection]'), 'the settings');
+    for (let i = 0; i < doc.querySelectorAll('[data-action=setsection]').length && !doc.querySelector('[data-action=news]'); i += 1) { click(doc.querySelectorAll('[data-action=setsection]')[i]); await sleep(200); }
+    await until(() => doc.querySelector('[data-action=news]'), 'the "Yang baru" row');
+    click(doc.querySelector('[data-action=news]'));
+    await until(() => popup(), 'the pop-up');
+    expect(popup().querySelectorAll('.news-item')).toHaveLength(3);
+  }, 20000);
 });

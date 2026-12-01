@@ -9,7 +9,8 @@ import { failed, ownPendingCount, setView, skeleton, streamLabel, whoSeg } from 
 import { call } from './server.js';
 import { countUp } from './motion.js';
 import { $, T, state } from './state.js';
-import { maybeTour } from './tour.js';
+import { maybeNews } from './news.js';
+import { maybeTour, tourSeen } from './tour.js';
 import { EYE, EYE_OFF, acctIcon, firstBadge, icon } from './visuals.js';
 
 // Two views of one month: the overview (today, where the money went, the latest rows) and the
@@ -67,7 +68,7 @@ function afterRender(d) {
   state.animKey = key;
   const view = $('#view');
   if (!view) return;
-  if (first) { view.dataset.anim = '1'; countUp(view); maybeTour(); } else delete view.dataset.anim;
+  if (first) { view.dataset.anim = '1'; countUp(view); const firstVisit = !tourSeen(); maybeTour(); maybeNews(firstVisit); } else delete view.dataset.anim;
 }
 
 /** Total balance, then what is free and what is set aside for savings goals. */

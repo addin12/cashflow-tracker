@@ -10,6 +10,7 @@ import { copyRecap, openBills, openInterest, openSpt, openSubs, openTagBudget, s
 import { viewDashboard } from './dashboard.js';
 import { patchRow, setAll } from './data.js';
 import { openEditor, refreshClaimBox, refreshSplitBox, tagihForm, updateTagih } from './editor.js';
+import { NEWS, dismissNews, showNews } from './news.js';
 import { closeModal, trigger } from './modal.js';
 import { rp } from './format.js';
 import { storedOrder } from './accountorder.js';
@@ -278,6 +279,8 @@ export function onClick(e) {
   if (a === 'theme') return toggleTheme();
   if (a === 'lang') { chooseLanguage(document.documentElement.lang === 'en' ? 'id' : 'en'); return redraw(); }
   if (a === 'tour') { closeModal(); return tourStep(0); }
+  if (a === 'news') return showNews(NEWS.slice(0, 5)); // from Settings: the latest ones again
+  if (a === 'newsok') return dismissNews();
   if (a === 'tourstep') return tourStep(Number(el.dataset.i));
   if (a === 'install') return installApp();
   if (a === 'notifications') return openNotifications();

@@ -155,6 +155,7 @@ export async function viewSettings(local) {
       <section class="card"><h2>${esc(T.more)}</h2>
         <div class="rows">
           <button class="rowi" type="button" data-action="tour"><span class="what"><b>${esc(T.tourOpen)}</b><span class="meta">${esc(T.tourOpenHint)}</span></span><span class="chev">›</span></button>
+          <button class="rowi" type="button" data-action="news"><span class="what"><b>${esc(T.newsOpen)}</b><span class="meta">${esc(T.newsOpenHint)}</span></span><span class="chev">›</span></button>
           ${state.installEvt ? `<button class="rowi" type="button" data-action="install"><span class="what"><b>${esc(T.installApp)}</b><span class="meta">${esc(T.installAppHint)}</span></span><span class="chev">›</span></button>` : ''}
           ${s.push ? `<a class="rowi" target="_top" href="${esc(s.push.site)}/pasang"><span class="what"><b>${esc(T.installTitle)}</b><span class="meta">${esc(T.installHint)}</span></span><span class="chev">↗</span></a>` : ''}
           <a class="rowi" href="/backup.csv" download><span class="what"><b>${esc(T.backupTitle)}</b><span class="meta">${esc(T.backupHint)}</span></span><span class="chev" aria-hidden="true">↓</span></a>

@@ -206,7 +206,7 @@ describe('the app opens the way it was left', () => {
       runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.invalid/',
       beforeParse(window) {
         window.localStorage.setItem('cashflow.view.v1', saved);
-        window.localStorage.setItem('cashflow.tour.v1', '1');
+        window.localStorage.setItem('cashflow.tour.v1', '1'); window.localStorage.setItem('cashflow.news.v1', JSON.stringify({ seen: '9999' }));
         const runner = () => {
           let ok;
           const r = {

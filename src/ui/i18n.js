@@ -163,6 +163,7 @@ export const STRINGS = {
     sizeLabel: 'Ukuran teks', sizeNormal: 'Normal', sizeLarge: 'Besar', sizeXLarge: 'Sangat besar',
     tourOpen: 'Tur singkat', tourOpenHint: 'Lihat lagi penjelasan singkat tentang layar-layar utama.', tourNext: 'Lanjut', tourBack: 'Kembali', tourDone: 'Selesai', tourSkip: 'Lewati',
     tourStepOf: (i, n) => `${i} dari ${n}`,
+    newsTitle: 'Yang baru', newsOk: 'Mengerti', newsOpen: 'Yang baru', newsOpenHint: 'Lihat perubahan dan fitur terbaru.',
     tourSteps: [
       ['Ringkasan', 'Satu kartu menunjukkan pengeluaran bulan ini, sisa budget, dan angka kunci. Ketuk sebuah angka untuk melihat transaksinya.'],
       ['Perlu perhatian', 'Semua yang butuh tindakanmu ada di satu daftar: transaksi belum dicek, gaji yang belum dicatat, tagihan, klaim, dan lainnya.'],
@@ -504,6 +505,7 @@ export const STRINGS = {
     accentBlue: 'Blue', accentGreen: 'Green', accentPurple: 'Purple', accentOrange: 'Orange', accentRose: 'Rose',
     sizeLabel: 'Text size', sizeNormal: 'Normal', sizeLarge: 'Large', sizeXLarge: 'Extra large',
     tourOpen: 'Quick tour', tourOpenHint: 'See the short explanation of the main screens again.', tourNext: 'Next', tourBack: 'Back', tourDone: 'Done', tourSkip: 'Skip',
+    newsTitle: 'What\'s new', newsOk: 'Got it', newsOpen: 'What\'s new', newsOpenHint: 'See the latest changes and features.',
     tourStepOf: (i, n) => `${i} of ${n}`,
     tourSteps: [
       ['Summary', 'One card shows this month\'s spending, what is left of the budget, and the key figures. Tap a figure to see its transactions.'],

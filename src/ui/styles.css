@@ -955,7 +955,10 @@ details.fold > :last-child { margin-bottom: 16px; }
   details.fold::details-content, details.more-rows::details-content { block-size: 0; overflow: clip; transition: block-size var(--dur-base) var(--ease-out), content-visibility var(--dur-base) allow-discrete; }
   details.fold[open]::details-content, details.more-rows[open]::details-content { block-size: auto; }
 }
-.tour .eyebrow { margin: 0 0 4px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.tour .eyebrow, .news .eyebrow { margin: 0 0 4px; color: var(--muted); font-size: 14px; font-weight: 600; }
+.news-item { margin-top: 14px; }
+.news-item h3 { margin: 0 0 4px; font-size: 17px; }
+.news-item .lead { margin: 0; }
 /* the eye in the app bar, beside the moon and the bell */
 .iconbtn .i-eyeoff { display: none; }
 #hideBtn[aria-pressed="true"] .i-eyeoff { display: block; }

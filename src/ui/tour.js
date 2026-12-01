@@ -5,6 +5,7 @@ import { $, T } from './state.js';
 
 const KEY = 'cashflow.tour.v1';
 const seen = () => { try { return !!window.localStorage.getItem(KEY); } catch (e) { return true; } };
+export const tourSeen = seen;
 const markSeen = () => { try { window.localStorage.setItem(KEY, '1'); } catch (e) { /* asked again next time */ } };
 
 export function tourStep(i) {
