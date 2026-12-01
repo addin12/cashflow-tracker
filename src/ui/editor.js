@@ -1,10 +1,12 @@
 // The pop-up that edits one transaction, and who changed it last.
 
+import { payee } from '../core/recurring.js';
 import { sharedToggle } from './cards.js';
 import { dateLabel, esc, locale, rp } from './format.js';
 import { accountOptions, categoryOptions, field, gmailLink } from './render.js';
 import { splitSummary } from './split.js';
 import { openModal } from './modal.js';
+import { call } from './server.js';
 import { $, T, state } from './state.js';
 
 /** Insurance claim marks on a payment, in its editor. */
@@ -20,6 +22,24 @@ export function refreshClaimBox(id) {
   const x = state.rowsById.get(String(id));
   const box = $('#claimBox');
   if (x && box) box.outerHTML = claimBox(x);
+}
+
+/** What you told the app about a payee ('yes' a subscription, 'no' not one, '' left to the app); read again each time the editor opens. */
+export const subModes = new Map();
+
+/** "Is it a subscription?" on a payment: for every payment with the same name, in the Subscriptions card and the calendar. Disabled until the answer is here. */
+function subBox(x) {
+  const m = subModes.get(payee(x.description));
+  const btn = (v, label) => `<button type="button" class="chip-btn ${m === v ? 'on' : ''}" aria-pressed="${m === v}" ${m === undefined ? 'disabled' : ''} data-action="submode" data-id="${esc(x.id)}" data-mode="${v}">${esc(label)}</button>`;
+  return `<div class="split-box" id="subBox"><h3>${esc(T.subModeTitle)}</h3><p class="hint">${esc(T.subModeHint)}</p>
+    <div class="actions" style="justify-content:flex-start">${btn('', T.subModeAuto)}${btn('yes', T.subModeYes)}${btn('no', T.subModeNo)}</div></div>`;
+}
+
+/** Redraws only the subscription box. */
+export function refreshSubBox(id) {
+  const x = state.rowsById.get(String(id));
+  const box = $('#subBox');
+  if (x && box) box.outerHTML = subBox(x);
 }
 
 /** Redraws only the split box (its parts are rows of their own, known once the whole list is loaded). */
@@ -64,11 +84,13 @@ export function openEditor(id) {
     ${parentId ? `<div class="split-box"><p>${esc(T.isSplitPart)}</p><button class="btn secondary" type="button" data-action="edit" data-id="${esc(parentId)}">${esc(T.openSplitParent)}</button></div>`
     : `<div class="split-box" id="splitBox">${splitSummary(x)}</div>`}
     ${x.direction === 'out' ? claimBox(x) : ''}
+    ${x.direction === 'out' ? subBox(x) : ''}
     ${x.direction === 'out' ? `<div class="split-box" id="tagihBox"><h3>${esc(T.tagihTitle)}</h3><p class="hint">${esc(T.tagihHint)}</p><div class="actions" style="justify-content:flex-start"><button class="btn secondary" type="button" data-action="tagihopen" data-id="${esc(x.id)}">${esc(T.tagihOpen)}</button></div></div>` : ''}
     <div class="danger-zone"><button class="btn danger" type="button" data-action="delete" data-id="${esc(x.id)}">${esc(T.deleteTransaction)}</button>
       ${x.gmail_id ? `<p class="hint">${esc(T.deleteEmailHint)}</p>` : ''}</div>
   </div>`;
   openModal();
+  if (x.direction === 'out') call('subscriptionMode', { name: x.description }).then((r) => { subModes.set(payee(x.description), r.mode || ''); refreshSubBox(id); }).catch(() => { /* the buttons stay off */ });
   const first = $('#modal input[name=description]');
   if (first && window.matchMedia && window.matchMedia('(min-width: 900px)').matches) first.focus();
 }

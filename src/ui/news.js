@@ -9,6 +9,14 @@ import { $, T } from './state.js';
 
 export const NEWS = [
   {
+    key: '2026-12-01-3',
+    title: { id: 'Pilih sendiri: langganan atau bukan', en: 'You choose: subscription or not' },
+    body: {
+      id: 'Buka satu transaksi lalu pilih "Ya, langganan" atau "Bukan langganan". Pilihan ini berlaku untuk semua pembayaran dengan nama yang sama, di daftar langganan dan di kalender.',
+      en: 'Open a transaction and choose "Yes, a subscription" or "Not a subscription". It applies to every payment with the same name, in the subscriptions list and in the calendar.',
+    },
+  },
+  {
     key: '2026-12-01-2',
     title: { id: 'Langganan lebih tepat', en: 'More accurate subscriptions' },
     body: {

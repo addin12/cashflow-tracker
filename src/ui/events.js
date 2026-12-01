@@ -2,6 +2,7 @@
 
 import { isShared, toggleSharedTag } from '../core/shared.js';
 import { renamedCategories } from '../core/app.js';
+import { payee } from '../core/recurring.js';
 import { buildCategorySlots } from '../core/categories.js';
 import { compileRule } from '../core/rules.js';
 import { askDrill, runAsk } from './ask.js';
@@ -9,7 +10,7 @@ import { amountValue, showCalc, submitAdd, useUsual, viewAdd } from './add.js';
 import { copyRecap, openBills, openInterest, openSpt, openSubs, openTagBudget, sptCsv } from './cards.js';
 import { viewDashboard } from './dashboard.js';
 import { patchRow, setAll } from './data.js';
-import { openEditor, refreshClaimBox, refreshSplitBox, tagihForm, updateTagih } from './editor.js';
+import { openEditor, refreshClaimBox, refreshSplitBox, refreshSubBox, subModes, tagihForm, updateTagih } from './editor.js';
 import { NEWS, dismissNews, showNews } from './news.js';
 import { closeModal, trigger } from './modal.js';
 import { rp } from './format.js';
@@ -118,6 +119,17 @@ export function onClick(e) {
     return save('owedSet', { id, status: 'paid' }).catch((err) => { if (d && before) { d.owed = before; viewDashboard(); } toast(`${T.notSaved}: ${err.message}`, { kind: 'bad' }); });
   }
   if (a === 'subs') return openSubs();
+  if (a === 'submode') { // "Is it a subscription?" in the editor: shown at once, saved behind it, and the Summary reads again
+    const x = state.rowsById.get(String(el.dataset.id));
+    if (!x) return null;
+    const key = payee(x.description);
+    const was = subModes.get(key);
+    subModes.set(key, el.dataset.mode);
+    refreshSubBox(x.id);
+    return save('setSubscription', { name: x.description, mode: el.dataset.mode }).then(() => { state.dashByMonth = {}; if (state.tab === 'dashboard') viewDashboard(); }).catch((err) => {
+      subModes.set(key, was); refreshSubBox(x.id); toast(`${T.notSaved}: ${err.message}`, { kind: 'bad' });
+    });
+  }
   if (a === 'submark') {
     const place = $$('#modal [data-action=submark]').indexOf(el);
     for (const d of Object.values(state.dashByMonth)) { // every month that is loaded, not only the one on screen

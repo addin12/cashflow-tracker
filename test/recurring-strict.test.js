@@ -5,7 +5,7 @@ import { looksLikePerson, MIN_MONTHLY, recurringCharges } from '../src/core/recu
 const TODAY = new Date(2026, 11, 1);
 let n = 0;
 const row = (description, date, amount, category, details = '') => ({ id: `r${(n += 1)}`, date, direction: 'out', amount, category, status: 'approved', description, details, stream: 'BCA' });
-const items = (rows, hidden = []) => recurringCharges(rows, { today: TODAY, hidden }).items;
+const items = (rows, hidden = [], forced = []) => recurringCharges(rows, { today: TODAY, hidden, forced }).items;
 const names = (rows) => items(rows).map((i) => i.name);
 
 describe('a payee that looks like a person', () => {
@@ -51,5 +51,24 @@ describe('the monthly pattern', () => {
     const rows = ['2026-10-12', '2026-11-12'].map((d) => row('Gym Fitness Plus', d, 300000, 'Langganan Digital'));
     expect(names(rows)).toEqual(['Gym Fitness Plus']);
     expect(items(rows, ['gym fitness plus'])).toEqual([]);
+  });
+});
+
+describe('what you told the app about a payee (forced)', () => {
+  const drinks = ['2026-10-30', '2026-11-30'].map((d) => row('mis kelapa jeruk', d, 12000, 'Food & Beverages'));
+  it('"a subscription" lists a payee the pattern rule would leave out, a month after its last payment', () => {
+    expect(items(drinks)).toEqual([]);
+    const [it] = items(drinks, [], ['Mis Kelapa Jeruk']); // the key is compared the way payees are
+    expect(it).toMatchObject({ name: 'mis kelapa jeruk', basis: 'monthly', nextDate: '2026-12-30' });
+  });
+  it('one payment is enough, and it says so with the basis "marked"', () => {
+    const one = items([row('UMAR ZULKIFLI', '2026-11-20', 140000, 'Hobi')], [], ['umar zulkifli']);
+    expect(one).toHaveLength(1);
+    expect(one[0]).toMatchObject({ basis: 'marked', nextDate: '2026-12-20', amount: 140000 });
+    expect(items([row('UMAR ZULKIFLI', '2026-11-20', 140000, 'Hobi')])).toEqual([]);
+  });
+  it('"not a subscription" wins when both are set, and another payee is not affected', () => {
+    expect(items(drinks, ['mis kelapa jeruk'], ['mis kelapa jeruk'])).toEqual([]);
+    expect(items(drinks, [], ['someone else'])).toEqual([]);
   });
 });
