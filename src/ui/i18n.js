@@ -8,6 +8,7 @@ export const STRINGS = {
     updating: 'Memperbarui…', saving: 'Menyimpan…', savingN: (n) => (n > 1 ? `Menyimpan ${n} perubahan…` : 'Menyimpan…'),
     waitingSync: 'Menunggu sinkron selesai…', allSaved: 'Semua tersimpan', saved: 'Tersimpan', notSaved: 'Belum tersimpan',
     error: 'Gagal', retry: 'Coba lagi', undo: 'Urungkan',
+    skipLink: 'Lewati ke isi',
     errNetwork: 'Tidak bisa terhubung. Cek sinyal atau Wi-Fi, lalu coba lagi.', errTimeout: 'Server terlalu lama menjawab. Coba lagi sebentar.', errServer: (c) => `Server sedang bermasalah (kode ${c}). Coba lagi sebentar.`,
     errReloadHint: 'Kalau sinyal bagus, muat ulang halaman untuk masuk lagi.', offlineNow: 'Tidak ada sinyal. Data terakhir tetap tampil.', attnItems: (n) => `${n} hal`, monthDetail: 'Rincian bulan ini',
     // Review
@@ -22,7 +23,7 @@ export const STRINGS = {
     recentTitle: 'Baru masuk otomatis', recentHint: '7 hari terakhir. Ketuk untuk mengubah kalau kategorinya salah.',
     // Dashboard
     netThisMonth: 'Sisa bulan ini', netHint: 'Pemasukan dikurangi pengeluaran yang sudah masuk laporan', seeList: 'Lihat daftar',
-    income: 'Pemasukan', expense: 'Pengeluaran', perDay: 'Budget per hari',
+    income: 'Pemasukan', expense: 'Pengeluaran', perDay: 'Uang per hari',
     daysToPayday: (d, date) => `${d} hari lagi sampai gajian (${date}), dari saldo rekening Spending`, daysToPaydayShort: (d, date) => `${d} hari lagi · gajian ${date}`,
     pendingNote: (n) => `${n} transaksi belum dicek`, pendingNoteSub: 'Belum dihitung di angka bawah ini.', reviewNow: 'Cek sekarang',
     trendTitle: 'Tren bulanan', trendHint: 'Ketuk bulan untuk melihat ringkasannya.',
@@ -360,6 +361,7 @@ export const STRINGS = {
     updating: 'Updating…', saving: 'Saving…', savingN: (n) => (n > 1 ? `Saving ${n} changes…` : 'Saving…'),
     waitingSync: 'Waiting for the sync to finish…', allSaved: 'All saved', saved: 'Saved', notSaved: 'Not saved',
     error: 'Failed', retry: 'Try again', undo: 'Undo',
+    skipLink: 'Skip to content',
     errNetwork: 'Cannot connect. Check your signal or Wi-Fi, then try again.', errTimeout: 'The server took too long to answer. Try again shortly.', errServer: (c) => `The server has a problem (code ${c}). Try again shortly.`,
     errReloadHint: 'If your signal is fine, reload the page to sign in again.', offlineNow: 'No signal. Showing the last data.', attnItems: (n) => `${n} ${n === 1 ? 'item' : 'items'}`, monthDetail: 'Month details',
     reviewTitle: 'To review', reviewSub: (n) => `${n} waiting to be checked`, reviewSubNone: 'Nothing waiting',
@@ -372,7 +374,7 @@ export const STRINGS = {
     unreadTitle: 'Emails not understood', unreadHint: 'Their format isn’t known yet. Enter them by hand if they are transactions.', openGmail: 'Open in Gmail', enterManually: 'Enter by hand',
     recentTitle: 'Added automatically', recentHint: 'Last 7 days. Tap one to change it if the category is wrong.',
     netThisMonth: 'Left this month', netHint: 'Income minus expenses that are in the reports', seeList: 'See the list',
-    income: 'Income', expense: 'Expenses', perDay: 'Budget per day',
+    income: 'Income', expense: 'Expenses', perDay: 'Cash per day',
     daysToPayday: (d, date) => `${d} days to payday (${date}), from Spending accounts`, daysToPaydayShort: (d, date) => `${d} days · payday ${date}`,
     pendingNote: (n) => `${n} transaction(s) not reviewed yet`, pendingNoteSub: 'They are not counted in the numbers below.', reviewNow: 'Review now',
     trendTitle: 'Monthly trend', trendHint: 'Tap a month to see its summary.',

@@ -173,7 +173,7 @@ describe('web app', () => {
   });
 
   it('dashboard shows the month, budget per day and budgets', async () => {
-    await tab('dashboard', 'Budget per hari');
+    await tab('dashboard', 'Uang per hari');
     expect(view()).toMatch(/Oktober 2026/);
     expect(view()).toContain('23 hari lagi');
     expect(view()).toContain('Belanja Online');

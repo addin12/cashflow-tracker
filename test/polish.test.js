@@ -45,6 +45,15 @@ describe('interface details', () => {
   it('keeps the page, the tab bar, the top bar and the round button clear of the phone\'s side cut-outs (landscape)', () => {
     for (const rule of ['#view { padding-left: max(16px, env(safe-area-inset-left))', '.nav { padding-left: max(4px, env(safe-area-inset-left))', '.appbar { padding-left: max(16px, env(safe-area-inset-left))', '.fab { right: max(16px, env(safe-area-inset-right))']) expect(css).toContain(rule);
   });
+  it('lets the names of a switch wrap inside their cell (very large text must not push a cell out of the screen)', () => {
+    expect(css).toContain('.seg { grid-auto-columns: minmax(0, 1fr); }');
+    expect(css).toContain('.seg button { min-width: 0; overflow-wrap: anywhere; }');
+    expect(css).toContain('.seg.wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }');
+  });
+  it('hides the skip link until the keyboard reaches it', () => {
+    expect(css).toContain('transform: translateY(-300%)');
+    expect(css).toContain('.skip:focus-visible { transform: none; }');
+  });
   it('keeps the switch big enough to touch and the off track dark enough to see', () => {
     const track = rule('.switch input');
     expect(track).toMatch(/width:\s*48px/);

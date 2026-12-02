@@ -1092,3 +1092,12 @@ details.month-detail { margin-top: 4px; }
 }
 @media (max-width: 340px) { .appbar { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(4px, env(safe-area-inset-right)); } }
 .card.empty.error { margin-top: 16px; }
+
+/* the skip link: out of sight until the keyboard reaches it */
+.skip { position: fixed; top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 30; min-height: var(--hit); padding: 0 18px; border: 0; border-radius: var(--r-pill); background: var(--ink); color: var(--bg); font: inherit; font-weight: 600; transform: translateY(-300%); }
+.skip:focus-visible { transform: none; }
+/* a switch whose names are longer than their place (very large text): the names wrap inside their cell instead of pushing the cell out of the screen */
+.seg { grid-auto-columns: minmax(0, 1fr); }
+.seg button { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .seg.wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.appbar-brand .logo { flex: none; } /* the word may be cut at a very large text size, the logo never shrinks */

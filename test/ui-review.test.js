@@ -129,6 +129,22 @@ describe('the page, with data', () => {
     await until(() => doc.querySelector('#stale').textContent.trim() === '' && !doc.querySelector('#stale').className.includes('show'), 'the strip emptied after it faded', 6000);
   });
 
+  it('the first stop of the keyboard is a "Lewati ke isi" button that moves the focus to the page (past the tab buttons and the top bar)', () => {
+    const first = doc.querySelector('.shell').querySelector('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    expect(first.classList.contains('skip')).toBe(true);
+    expect(first.textContent).toBe('Lewati ke isi');
+    click(first);
+    expect(doc.activeElement).toBe(doc.querySelector('#view'));
+  });
+
+  it('the tile that shows the cash left until payday is not called a budget (the budget line beside it has its own per-day number)', async () => {
+    click(doc.querySelector('.nav [data-tab=dashboard]'));
+    await until(() => doc.querySelector('#view .monthcard'), 'the month card');
+    const labels = [...doc.querySelectorAll('#view .monthcard .tile .tl')].map((e) => e.textContent);
+    expect(labels).toContain('Uang per hari');
+    expect(labels).not.toContain('Budget per hari');
+  });
+
   it('the service worker is not asked for inside Google (there is none there)', () => {
     expect(win.navigator.serviceWorker).toBeUndefined();
   });

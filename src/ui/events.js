@@ -118,6 +118,7 @@ export function onClick(e) {
     toast(T.owedMarked, { undo: () => { save('owedSet', { id, status: 'open' }).catch(() => {}); if (d && before) { d.owed = before; viewDashboard(); } } });
     return save('owedSet', { id, status: 'paid' }).catch((err) => { if (d && before) { d.owed = before; viewDashboard(); } toast(`${T.notSaved}: ${err.message}`, { kind: 'bad' }); });
   }
+  if (a === 'skip') { $('#view').focus(); return null; } // the keyboard goes past the tab buttons and the top bar to the page
   if (a === 'subs') return openSubs();
   if (a === 'submode') { // "Is it a subscription?" in the editor: shown at once, saved behind it, and the Summary reads again
     const x = state.rowsById.get(String(el.dataset.id));
