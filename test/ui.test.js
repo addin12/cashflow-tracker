@@ -256,7 +256,7 @@ describe('web app', () => {
     expect(card.textContent).toContain('2 hari lagi'); // 5 Oct to 7 Oct
     const attn = doc.querySelector('#view .attn'); // and near the top (on a phone: right after the month's status, before where the money went)
     expect(attn.querySelector('h2').firstChild.textContent).toBe('Perlu perhatian');
-    expect(attn.querySelector('h2 .badge').textContent).toMatch(/^\d+$/);
+    expect(attn.querySelector('h2 .badge').textContent).toMatch(/^\d+ hal$/); // the number says what it counts
     expect(attn.textContent).toContain('Tokopedia');
     const order = (el) => Number(el.closest('.ov-sec').style.getPropertyValue('--o'));
     expect(order(attn)).toBeGreaterThan(order(doc.querySelector('#view .monthcard')));

@@ -42,6 +42,9 @@ describe('interface details', () => {
     const literals = [...outsideTokens.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\(/g)].map((m) => outsideTokens.slice(Math.max(0, m.index - 40), m.index + 24).replace(/\s+/g, ' '));
     expect(literals).toEqual([]);
   });
+  it('keeps the page, the tab bar, the top bar and the round button clear of the phone\'s side cut-outs (landscape)', () => {
+    for (const rule of ['#view { padding-left: max(16px, env(safe-area-inset-left))', '.nav { padding-left: max(4px, env(safe-area-inset-left))', '.appbar { padding-left: max(16px, env(safe-area-inset-left))', '.fab { right: max(16px, env(safe-area-inset-right))']) expect(css).toContain(rule);
+  });
   it('keeps the switch big enough to touch and the off track dark enough to see', () => {
     const track = rule('.switch input');
     expect(track).toMatch(/width:\s*48px/);

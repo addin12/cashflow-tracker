@@ -2,8 +2,15 @@
 import { state } from './state.js';
 
 export function initInstall() {
+  registerOffline();
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); state.installEvt = e; });
   window.addEventListener('appinstalled', () => { state.installEvt = null; });
+}
+
+/** Outside Google: the service worker keeps the page, so the app opens without signal (src: the Worker's assets-src/sw.js). */
+function registerOffline() {
+  if (typeof google !== 'undefined' && google.script) return;
+  if ('serviceWorker' in window.navigator) window.navigator.serviceWorker.register('/sw.js').catch(() => { /* the app works without it */ });
 }
 
 /** Shows the browser's own install dialog. */

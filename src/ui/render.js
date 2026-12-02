@@ -4,6 +4,7 @@ import { svgIcon } from './icons.js';
 import { toCsv } from '../core/csv.js';
 import { viewDashboard } from './dashboard.js';
 import { esc, locale } from './format.js';
+import { markScrollRows } from './fade.js';
 import { updateBell } from './notifications.js';
 import { viewReview } from './review.js';
 import { placeThumbs } from './seg.js';
@@ -12,6 +13,7 @@ import { showResults } from './transactions.js';
 
 export function setView(html) {
   $('#view').innerHTML = html;
+  markScrollRows($('#view'));
   // The yearly chart scrolls sideways on a phone (a 44px tap target per month): start on the month that is open.
   const chart = $('.year-chart');
   const on = chart && (chart.querySelector('.m.on') || chart.querySelector('.m:not(:disabled):last-of-type'));
@@ -38,7 +40,9 @@ export function skeleton(title, shape = 'list') {
 }
 
 export function failed(e) {
-  setView(`<div class="card empty error"><b>${esc(T.error)}</b>${esc(e.message)}<div class="actions" style="justify-content:center"><button class="btn primary" data-action="reload">${esc(T.retry)}</button></div></div>`);
+  const hint = e.network ? `<small class="detail">${esc(T.errReloadHint)}</small>` : '';
+  const tech = e.detail ? `<small class="detail">${esc(e.detail)}</small>` : '';
+  setView(`<div class="card empty error"><b>${esc(T.error)}</b>${esc(e.message)}${hint}${tech}<div class="actions" style="justify-content:center"><button class="btn primary" data-action="reload">${esc(T.retry)}</button></div></div>`);
 }
 
 /** Re-render the current screen from local data, keeping half-filled review cards as they are. */
@@ -120,11 +124,20 @@ export function updateHideBtn() {
   btn.title = label;
 }
 
+/** The banner under the top bar while the phone has no signal (set from the browser's online / offline events). */
+export function offlineBar() {
+  const bar = $('#offline');
+  if (!bar) return;
+  bar.hidden = !state.offline;
+  bar.textContent = state.offline ? T.offlineNow : '';
+}
+
 export function updateNav() {
   updateHideBtn();
+  offlineBar();
   const n = state.review ? state.review.pending.filter(mineRow).length + (state.review.salary || []).length : 0;
   const count = $('#reviewCount');
-  if (count) { count.hidden = !n; count.textContent = String(n); count.setAttribute('aria-label', T.pendingNote(n)); }
+  if (count) { count.hidden = !n; count.textContent = String(n); count.setAttribute('aria-label', T.pendingNote(n)); count.title = T.pendingNote(n); }
   const owner = $('#brandOwner');
   if (owner && state.boot) owner.textContent = state.boot.owner || '';
   const foot = $('#navSync');

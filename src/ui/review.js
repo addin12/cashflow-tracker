@@ -35,7 +35,7 @@ export function viewReview() {
       ${x.source === 'summary' ? `<p class="hint">${esc(T.summaryHint)}</p>` : ''}
       ${x.stream ? '' : field(T.account, `<select data-field="stream">${accountOptions('')}</select>`)}
       ${field(T.category, `<select data-field="category">${categoryOptions(x.category, x.direction)}</select>`)}
-      ${x.description && x.source !== 'summary' ? `<label class="check"><input type="checkbox" data-field="always" checked> ${esc(T.alwaysFor(x.description))}${followers.length ? esc(T.alsoSimilar(followers.length)) : ''}</label>` : ''}
+      ${x.description && x.source !== 'summary' ? `<label class="check"><input type="checkbox" data-field="always" ${followers.length ? 'checked' : ''}> ${esc(T.alwaysFor(x.description))}${followers.length ? esc(T.alsoSimilar(followers.length)) : ''}</label>` : ''}
       ${followers.length ? `<details class="similar"><summary>${esc(T.similarList(followers.length))}</summary><div class="rows">${followers.map((f) => `<div class="rowi sub"><span class="what"><span class="meta">${esc(when(f))}${f.stream ? ` · ${esc(f.stream)}` : ''}</span></span><span class="amt ${esc(f.direction)}">${signed(f)}</span></div>`).join('')}</div></details>` : ''}
       ${x.source === 'summary' ? `<div class="actions fill"><button class="btn secondary" data-action="splitsummary" data-id="${esc(x.id)}">${esc(T.summarySplit)}</button></div>` : ''}
       <div class="actions fill"><button class="btn secondary" data-action="ignore">${esc(T.ignore)}</button><button class="btn primary" data-action="approve">${esc(T.saveToReports)}</button></div>
@@ -65,7 +65,7 @@ export function viewReview() {
       <button class="btn plain small" data-action="dismissmail" data-id="${esc(x.gmail_id)}">${esc(T.dismissMail)}</button></div></div></div>`).join('');
   const rulesCard = r.ruleable ? `<div class="card rowi"><span class="what"><b>${esc(T.rulesWaiting(r.ruleable))}</b></span><button class="btn secondary small" data-action="applyrules">${esc(T.rulesApply)}</button></div>` : '';
   const recent = r.recentAuto.slice(0, 30).map((x) => `
-    <button class="rowi" data-action="edit" data-id="${esc(x.id)}"><span class="what"><b>${esc(x.description)}</b><span class="meta">${tag(x.category)} · ${esc(x.stream)} · ${esc(dateLabel(x.date))}</span></span><span class="amt ${esc(x.direction)}">${signed(x)}</span></button>`).join('');
+    <button class="rowi" data-action="edit" data-id="${esc(x.id)}"><span class="what"><b>${esc(x.description)}</b><span class="meta">${tag(x.category)}<span class="nb">${esc(x.stream)} · ${esc(dateLabel(x.date))}</span></span></span><span class="amt ${esc(x.direction)}">${signed(x)}</span></button>`).join('');
   setView(`
     <header class="page-head"><div><h1>${esc(T.reviewTitle)}</h1><p class="sub">${esc(n ? T.reviewSub(n) : T.reviewSubNone)} · ${syncLine()}</p>${cards ? `<p class="hint swipe-hint">${esc(T.swipeHint)}</p>` : ''}</div>
       <div class="tools"><button class="btn secondary small" data-action="sync">↻ ${esc(T.syncNow)}</button></div></header>

@@ -111,7 +111,7 @@ export function fold(html, { open = false } = {}) {
 }
 
 /** Sections in reading order; on a wide screen they run down two or three balanced columns, so no column is left empty. */
-const sec = (o, html) => (html ? `<div class="ov-sec" style="--o:${o}">${html}</div>` : '');
+const sec = (o, html, cls = '') => (html ? `<div class="ov-sec${cls ? ` ${cls}` : ''}" style="--o:${o}">${html}</div>` : '');
 const flow = (parts) => `<div class="flow">${parts.filter(Boolean).join('')}</div>`;
 
 function overviewHtml(d) {
@@ -199,8 +199,7 @@ function overviewHtml(d) {
         ${prevSame > 0 ? `<p class="cmp ${diff > 0 ? 'up' : 'down'}">${diff > 0 ? '↑' : '↓'} ${esc(diff > 0 ? T.moreThan(rp(diff), prevName) : T.lessThan(rp(-diff), prevName))}</p>` : ''}</div>${ring}</div>
       ${insight ? `<p class="insight">${esc(insight)}</p>` : ''}
       ${foot}
-      <div class="tiles">${tiles}</div>
-      ${notes ? `<div class="notes">${notes}</div>` : ''}
+      <details class="month-detail more-rows" ${state.monthOpen ? 'open' : ''}><summary>${esc(T.monthDetail)}</summary><div class="tiles">${tiles}</div>${notes ? `<div class="notes">${notes}</div>` : ''}</details>
       ${isNow && d.perDay.spending < 0 ? `<p><button class="link" data-action="go" data-tab="settings" data-section="accounts">${svgIcon('alert')} ${esc(T.negativeSpending)}</button></p>` : ''}
     </section>`;
 
@@ -231,7 +230,7 @@ function overviewHtml(d) {
     sec(20, isNow ? attentionCard(d, lead) : ''),
     sec(25, isNow ? paydayCard(d.paydayPlan) : ''),
     sec(30, accountsCard),
-    sec(50, where),
+    sec(50, where, 'col-break'), // on a wide screen the second column starts here (a shorter month card must not pull it down into the first)
     sec(60, latest),
     ...more.map((h, i) => sec(70 + i, h)),
   ]);

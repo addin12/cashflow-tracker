@@ -517,7 +517,7 @@ button.lrow:active { opacity: .6; } /* no side padding to tint, so it dims */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ch0: #8b9bff; --ch1: #5cc0f5; --ch2: #4fd1a5; --ch3: #f5c35a; --ch4: #ff8a7a; --ch5: #c08cf5; --ch6: #f58cbb; --ch7: #a9b4bf; } }
 
 .big-num { display: inline-flex; align-items: flex-start; gap: 4px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--ink); }
-.big-num .cur { font-size: .42em; font-weight: 500; color: var(--muted); margin-top: .18em; }
+.big-num .cur { font-size: max(.42em, 14px); font-weight: 500; color: var(--muted); margin-top: .18em; }
 .big-num.xl { font-size: 48px; } .big-num.lg { font-size: 34px; }
 @media (min-width: 900px) { .big-num.xl { font-size: 60px; } .big-num.lg { font-size: 40px; } }
 .hero-num { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; min-height: 44px; }
@@ -544,7 +544,7 @@ button.lrow:active { opacity: .6; } /* no side padding to tint, so it dims */
 .mini-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 16px; }
 .mini-stats > * { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 12px 14px; border-radius: var(--r-field); background: var(--card); border: 1px solid var(--line); font: inherit; color: inherit; min-height: 44px; }
 .mini-stats button { cursor: pointer; }
-.mini-stats span { color: var(--muted); font-size: 14px; } .mini-stats b { font-size: 18px; } .mini-stats small { color: var(--muted); font-size: 13px; }
+.mini-stats span { color: var(--muted); font-size: 14px; } .mini-stats b { font-size: 18px; } .mini-stats small { color: var(--muted); font-size: 14px; }
 .amt.bad { color: var(--critical); }
 
 .list-card { padding: 6px 16px; }
@@ -583,7 +583,7 @@ button.lrow:active { opacity: .6; } /* no side padding to tint, so it dims */
 
 /* Reports: calendar, running total, donut */
 .hm-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-.hm-wd { text-align: center; font-size: 13px; color: var(--muted); }
+.hm-wd { text-align: center; font-size: 14px; color: var(--muted); }
 .hm-cell { aspect-ratio: 1.3; min-height: var(--hit); min-width: var(--hit); border-radius: var(--r-field); border: 0; font: inherit; font-size: 14px; color: var(--ink-2); display: flex; align-items: flex-start; justify-content: flex-start; padding: 6px 8px; cursor: pointer; background: var(--line-soft); }
 .hm-cell.blank { background: none; cursor: default; }
 .hm-cell.l1 { background: color-mix(in srgb, var(--accent) 18%, var(--card)); }
@@ -592,7 +592,7 @@ button.lrow:active { opacity: .6; } /* no side padding to tint, so it dims */
 .hm-cell.l4 { background: var(--accent-btn); color: var(--on-accent); }
 .hm-cell.future { background: none; border: 1px dashed var(--line); color: var(--muted); cursor: default; }
 .hm-cell.today { outline: 2px solid var(--ink); outline-offset: 1px; }
-.hm-legend { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.hm-legend { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 14px; color: var(--muted); }
 .hm-legend i { width: 14px; height: 14px; border-radius: 4px; background: var(--line-soft); }
 .hm-legend i.l1 { background: color-mix(in srgb, var(--accent) 18%, var(--card)); } .hm-legend i.l2 { background: color-mix(in srgb, var(--accent) 38%, var(--card)); }
 .hm-legend i.l3 { background: color-mix(in srgb, var(--accent) 62%, var(--card)); } .hm-legend i.l4 { background: var(--accent); }
@@ -604,7 +604,7 @@ button.lrow:active { opacity: .6; } /* no side padding to tint, so it dims */
 .legend i.out-now { background: var(--accent); } .legend i.out-prev { background: var(--muted); }
 .donut { width: 220px; height: 220px; border-radius: 50%; margin: 8px auto 16px; display: grid; place-items: center; }
 .donut > div { width: 150px; height: 150px; border-radius: 50%; background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-.donut span, .donut small { color: var(--muted); font-size: 13px; } .donut b { font-size: 20px; }
+.donut span, .donut small { color: var(--muted); font-size: 14px; } .donut b { font-size: 20px; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: 0; }
 
 /* Transactions: period and kind chips, a heading per day */
@@ -634,7 +634,7 @@ button.lrow:active { opacity: .6; } /* no side padding to tint, so it dims */
 .year-chart .avg-line { right: auto; width: calc(12 * (var(--hit) + 6px)); }
 .ct-grid { display: flex; flex-direction: column; overflow-x: auto; }
 .ct-head, .ct-row { display: grid; grid-template-columns: 36px minmax(90px, 1.4fr) repeat(var(--n, 12), minmax(18px, 1fr)) minmax(90px, auto); gap: 6px; align-items: center; }
-.ct-head { font-size: 12px; color: var(--muted); text-align: center; padding-bottom: 6px; }
+.ct-head { font-size: 14px; color: var(--muted); text-align: center; padding-bottom: 6px; }
 .ct-row { padding: 6px 0; border: 0; border-bottom: 1px solid var(--line-soft); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; min-height: 48px; }
 .ct-row:last-child { border-bottom: 0; }
 .ct-row .cat-ic { width: 32px; height: 32px; }
@@ -735,7 +735,7 @@ button.lrow:active { opacity: .6; } /* no side padding to tint, so it dims */
 .lvl-word.good { color: var(--success); } .lvl-word.ok { color: var(--warning); } .lvl-word.low { color: var(--critical); }
 .day-card .yesterday { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 12px 0 4px; padding: 12px 14px; border-radius: var(--r-field); background: var(--warning-soft); color: var(--warning); }
 .day-card .yesterday p { margin: 0; flex: 1 1 200px; }
-.rec-row .amt small, .sub-row .amt small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 2px; }
+.rec-row .amt small, .sub-row .amt small { font-size: 14px; font-weight: 500; color: var(--muted); margin-left: 2px; }
 .health .what { flex: 1; min-width: 0; text-align: left; }
 .under { margin: 4px 0 0; }
 .recap .rowi .what { flex: 1; min-width: 0; }
@@ -825,7 +825,7 @@ details.more-rows[open] > summary::after { transform: rotate(90deg); }
 button.tile { cursor: pointer; }
 .tile .tl { color: var(--muted); font-size: 14px; }
 .tile b { font-size: 18px; font-weight: 600; white-space: nowrap; }
-.tile .tm { color: var(--muted); font-size: 13px; line-height: 1.3; }
+.tile .tm { color: var(--muted); font-size: 14px; line-height: 1.3; }
 .notes { margin-top: 10px; }
 .notes p { margin: 2px 0; color: var(--muted); font-size: 14px; line-height: 1.4; }
 .attn .lrow { min-height: 56px; padding: 8px 0; }
@@ -971,7 +971,7 @@ details.tech > summary { color: var(--muted); font-size: 14px; cursor: pointer; 
 /* audit fixes: the big spending number is a 44 px target, small notes are 14 px, the "Rp" beside a big number is readable */
 .mc-top .hero-num { min-height: var(--hit); display: inline-flex; align-items: center; }
 .tile .tm, .hm-wd { font-size: 14px; }
-.big-num .cur { font-size: .5em; }
+.big-num .cur { font-size: max(.5em, 14px); }
 
 /* ---------- Alur uang: one block per account, the same three columns in every line */
 .fl-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 17px; font-weight: 500; }
@@ -1041,3 +1041,54 @@ button.fl-line { cursor: pointer; }
   .ov-pickers { gap: 8px; }
   .ov-bar { gap: 8px; margin-top: 8px; }
 }
+
+/* ---------- UI review 2026-12-02 */
+@media (min-width: 900px) { .fab { display: none; } } /* the sidebar already has "Tambah"; the round button covered the last card */
+.hscroll { scrollbar-width: none; }
+.hscroll.more { -webkit-mask-image: linear-gradient(to right, currentColor calc(100% - 32px), transparent); mask-image: linear-gradient(to right, currentColor calc(100% - 32px), transparent); } /* more to scroll: the edge fades */
+@media (max-width: 899px) {
+  .tx-head .sub { display: none; }
+  .filters { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .filters > .search { flex: 1 1 0; min-width: 0; }
+  .filters > .filter-toggle { align-self: center; flex: none; }
+  .filters > .pchips, .filters > .filter-grid, .filters > .chips { flex: 1 0 100%; }
+  .filters:not(.open) > .pchips.kind { display: none; } /* the chosen kind still shows as a removable chip under the search */
+}
+.meta .nb { display: inline-block; white-space: nowrap; margin-left: 8px; }
+.empty.error .detail { display: block; margin-top: 8px; color: var(--muted); font-size: 14px; }
+.day-card.compact summary { position: relative; flex-wrap: wrap; padding-right: 28px; }
+.day-card.compact summary .what { flex: 1 1 220px; }
+.day-card.compact summary::after { position: absolute; right: 0; top: 10px; }
+details.month-detail { margin-top: 4px; }
+@media (min-width: 900px) { .flow > .ov-sec.col-break { break-before: column; } }
+
+.offline-bar { padding: 10px 16px; background: var(--warning-soft); color: var(--ink); border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 500; text-align: center; }
+.offline-bar[hidden] { display: none; }
+@media (min-width: 900px) { .offline-bar { margin: 64px 0 -64px var(--nav-w); position: relative; z-index: 3; } }
+
+/* narrow phones (320 wide: iPhone SE first generation; 360 wide: most Android phones): the top bar and the Ringkasan title row must fit */
+.ov-head { flex-wrap: wrap; row-gap: 8px; } /* the title and the Ikhtisar / Laporan switch share a row only while both fit (large text, a narrow screen) */
+.ov-head .seg.ov-view { flex: 1 1 auto; min-width: min-content; max-width: 280px; }
+@media (max-width: 360px) { .ov-head h1 { font-size: 28px; } }
+@media (max-width: 899px) { /* a larger text size: the tab names get shorter, never wider than their place */
+  .nav button { flex: 1 1 auto; min-width: 44px; } /* by the width of the name, not all the same: a long name keeps its room, a short one still has a full touch target */
+  .appbar-brand { min-width: 0; overflow: hidden; white-space: nowrap; }
+  .appbar-actions { flex: none; }
+  .nav button b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+@media (max-width: 340px) {
+  .appbar { padding: 0 4px 0 12px; }
+  .appbar-actions { gap: 0; }
+  .appbar-brand { font-size: 0; gap: 0; } /* the logo stays, the word goes: a scroll bar and 400% zoom leave 305 px */
+  .appbar-brand .logo { font-size: 13px; }
+}
+
+/* the iPhone's side cut-outs in landscape (the page is drawn under them: viewport-fit=cover): the page, the tab bar, the top bar and the round button clear them */
+@media (max-width: 899px) {
+  #view { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .nav { padding-left: max(4px, env(safe-area-inset-left)); padding-right: max(4px, env(safe-area-inset-right)); }
+  .appbar { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+  .fab { right: max(16px, env(safe-area-inset-right)); }
+}
+@media (max-width: 340px) { .appbar { padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(4px, env(safe-area-inset-right)); } }
+.card.empty.error { margin-top: 16px; }

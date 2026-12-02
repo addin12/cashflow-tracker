@@ -267,11 +267,11 @@ describe('"Yang baru": the pop-up with the big changes', () => {
     await open('', {}, [], { [NEWS_KEY]: null });
     await dashboard();
     await until(() => popup(), 'the pop-up');
-    expect([...popup().querySelectorAll('.news-item h3')].map((h) => h.textContent)).toEqual(['Pilih sendiri: langganan atau bukan', 'Langganan lebih tepat', 'Rekening dolar']); // the newest 3
+    expect([...popup().querySelectorAll('.news-item h3')].map((h) => h.textContent)).toEqual(['Bisa dibuka tanpa sinyal', 'Pilih sendiri: langganan atau bukan', 'Langganan lebih tepat']); // the newest 3
     click(popup().querySelector('[data-action=newsok]'));
     await sleep(200);
     expect(popup()).toBeNull();
-    expect(seenKey()).toEqual({ seen: '2026-12-01-3' });
+    expect(seenKey()).toEqual({ seen: '2026-12-02-1' });
     click(doc.querySelector('.nav button[data-tab=transactions]'));
     await sleep(200);
     await dashboard();
@@ -282,7 +282,7 @@ describe('"Yang baru": the pop-up with the big changes', () => {
     await open('', {}, [], { [NEWS_KEY]: JSON.stringify({ seen: '2026-11-16-1' }) });
     await dashboard();
     await until(() => popup(), 'the pop-up');
-    expect([...popup().querySelectorAll('.news-item h3')].map((h) => h.textContent)).toEqual(['Pilih sendiri: langganan atau bukan', 'Langganan lebih tepat', 'Rekening dolar']);
+    expect([...popup().querySelectorAll('.news-item h3')].map((h) => h.textContent)).toEqual(['Bisa dibuka tanpa sinyal', 'Pilih sendiri: langganan atau bukan', 'Langganan lebih tepat']);
   }, 20000);
 
   it('a first visit sees the tour, not the list, and the list counts as seen', async () => {
@@ -290,14 +290,14 @@ describe('"Yang baru": the pop-up with the big changes', () => {
     await dashboard();
     await until(() => doc.querySelector('#modal .sheet.tour'), 'the tour');
     expect(popup()).toBeNull();
-    expect(seenKey()).toEqual({ seen: '2026-12-01-3' });
+    expect(seenKey()).toEqual({ seen: '2026-12-02-1' });
   }, 20000);
 
   it('is in English when the app is', async () => {
     await open('', { language: 'en' }, [], { [NEWS_KEY]: null });
     await dashboard();
     await until(() => popup(), 'the pop-up');
-    expect(popup().querySelector('.news-item h3').textContent).toBe('You choose: subscription or not');
+    expect(popup().querySelector('.news-item h3').textContent).toBe('Opens without signal');
     expect(popup().querySelector('[data-action=newsok]').textContent).toBe('Got it');
   }, 20000);
 

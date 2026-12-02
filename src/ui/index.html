@@ -28,12 +28,13 @@
     <button type="button" class="iconbtn langbtn" id="langBtn" data-action="lang" aria-label="ID · Ganti bahasa ke English" title="ID · Ganti bahasa ke English">ID</button>
   </span>
 </header>
+<div id="offline" class="offline-bar" role="status" hidden></div>
 <button type="button" class="fab" id="fab" data-action="go" data-tab="add" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b data-t="tabAdd">Tambah</b></button>
-<main id="view" tabindex="-1" aria-live="polite"><div class="empty">Memuat… / Loading…</div></main>
+<main id="view" tabindex="-1"><div class="empty">Memuat… / Loading…</div></main>
 </div>
 <div id="modal" class="modal" role="dialog" aria-modal="true"></div>
 <div id="toast" class="toasts" role="status" aria-live="polite"></div>
-<div id="stale" class="status" role="status"><span class="spin" aria-hidden="true"></span> <b data-t="updating">Memperbarui…</b></div>
+<div id="stale" class="status" role="status"></div>
 <script>window.__INIT__=null;</script>
 <script>/*SCRIPT*/</script>
 </body>

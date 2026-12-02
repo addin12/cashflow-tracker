@@ -96,14 +96,14 @@ export async function viewTransactions() {
   for (let m = state.boot.today.slice(0, 7); m >= start && months.length < 36; m = monthAdd(m, -1)) months.push(m);
   const opt = (v, label, cur) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(label)}</option>`;
   setView(`
-    <header class="page-head"><div><h1>${esc(T.tabTransactions)}</h1><p class="sub">${esc(T.transactionsSub)}</p></div>
+    <header class="page-head tx-head"><div><h1>${esc(T.tabTransactions)}</h1><p class="sub">${esc(T.transactionsSub)}</p></div>
       <div class="tools">${whoSeg()}<button class="btn secondary small" data-action="selectmode" aria-pressed="${!!state.selecting}">${esc(state.selecting ? T.selectDone : T.selectMany)}</button>
         <button class="btn secondary small" data-action="exportcsv">${esc(T.exportCsv)}</button></div></header>
-    <div class="pchips" role="group" aria-label="${esc(T.period)}">${[['period', T.presetPeriod], ['30', T.presetThirty], ['90', T.presetNinety], ['year', T.presetYear], ['all', T.presetAll]]
+    <div class="pchips hscroll" role="group" aria-label="${esc(T.period)}">${[['period', T.presetPeriod], ['30', T.presetThirty], ['90', T.presetNinety], ['year', T.presetYear], ['all', T.presetAll]]
       .map(([v, l]) => `<button type="button" class="${presetOf(f) === v ? 'on' : ''}" aria-pressed="${presetOf(f) === v}" data-action="preset" data-p="${v}">${esc(l)}</button>`).join('')}</div>
-    <div class="pchips" role="group" aria-label="${esc(T.kind)}">${[['all', T.allKinds], ['out', T.kindOut], ['in', T.kindIn], ['transfer', T.kindTransfer], ['adjust', T.kindAdjust]]
-      .map(([v, l]) => `<button type="button" class="${kindOf(f) === v ? 'on' : ''}" aria-pressed="${kindOf(f) === v}" data-action="kindchip" data-k="${v}">${esc(l)}</button>`).join('')}</div>
     <div class="filters ${state.filtersOpen ? 'open' : ''}">
+      <div class="pchips kind hscroll" role="group" aria-label="${esc(T.kind)}">${[['all', T.allKinds], ['out', T.kindOut], ['in', T.kindIn], ['transfer', T.kindTransfer], ['adjust', T.kindAdjust]]
+        .map(([v, l]) => `<button type="button" class="${kindOf(f) === v ? 'on' : ''}" aria-pressed="${kindOf(f) === v}" data-action="kindchip" data-k="${v}">${esc(l)}</button>`).join('')}</div>
       <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="search" data-filter="q" aria-label="${esc(T.search)}" placeholder="${esc(T.searchPlaceholder)}" value="${esc(f.q)}"></div>
       <button type="button" class="btn secondary small filter-toggle" data-action="togglefilters" aria-expanded="${!!state.filtersOpen}">${esc(T.filters)}<span id="filterCount"></span></button>

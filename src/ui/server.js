@@ -69,14 +69,23 @@ export function status(kind) {
   else if (queue.length) text = T.savingN(queue.length);
   else if (kind === 'loading') text = T.updating;
   else if (kind === 'done') {
+    clearTimeout(status.h);
     el.innerHTML = `<span class="spin" aria-hidden="true"></span> <b>✓ ${esc(T.allSaved)}</b>`;
     el.className = 'status show done';
-    status.t = setTimeout(() => { el.className = 'status'; }, 1600);
+    status.t = setTimeout(() => hideStatus(el), 1600);
     return;
   }
-  if (!text) { el.className = 'status'; return; }
+  if (!text) { hideStatus(el); return; }
+  clearTimeout(status.h);
   el.innerHTML = `<span class="spin" aria-hidden="true"></span> <b>${esc(text)}</b>`;
   el.className = 'status show';
+}
+
+/** Fades the strip out and then empties it: a hidden strip must not keep its words for a screen reader. */
+function hideStatus(el) {
+  el.className = 'status';
+  clearTimeout(status.h);
+  status.h = setTimeout(() => { if (!el.classList.contains('show')) el.innerHTML = ''; }, 400);
 }
 
 let refreshTimer = null;

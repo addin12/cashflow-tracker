@@ -9,6 +9,14 @@ import { $, T } from './state.js';
 
 export const NEWS = [
   {
+    key: '2026-12-02-1',
+    title: { id: 'Bisa dibuka tanpa sinyal', en: 'Opens without signal' },
+    body: {
+      id: 'Aplikasi di layar utama sekarang terbuka tanpa sinyal dan menampilkan data terakhir. Pesan gagal juga lebih jelas, dan tampilan lebih pas di layar kecil dan teks besar.',
+      en: 'The app on your Home Screen now opens without signal and shows the last data. Failure messages are clearer, and small screens and large text fit better.',
+    },
+  },
+  {
     key: '2026-12-01-3',
     title: { id: 'Pilih sendiri: langganan atau bukan', en: 'You choose: subscription or not' },
     body: {

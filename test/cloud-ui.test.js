@@ -87,9 +87,29 @@ describe('the page on Cloudflare', () => {
   it('a failed call shows its message instead of breaking the page', async () => {
     const { callCloud } = await import('../src/ui/cloud.js');
     globalThis.fetch = async () => ({ ok: false, status: 500, json: async () => ({ error: 'database is busy' }) });
-    await expect(callCloud('approve', { id: 'x' })).rejects.toThrow('database is busy');
+    // a server fault is said in plain words; the server's own reason stays on the error, not on the screen
+    await expect(callCloud('approve', { id: 'x' })).rejects.toMatchObject({ message: expect.stringMatching(/bermasalah.*500|problem.*500/), serverReason: 'database is busy' });
+    // a refusal with a readable reason (a 4xx) keeps that reason
+    globalThis.fetch = async () => ({ ok: false, status: 400, json: async () => ({ error: 'choose at least one transaction' }) });
+    await expect(callCloud('approve', { id: 'x' })).rejects.toThrow('choose at least one transaction');
     globalThis.fetch = async () => ({ ok: false, status: 503, json: async () => ({}) });
     await expect(callCloud('approve', { id: 'x' })).rejects.toMatchObject({ retry: true });
+    delete globalThis.fetch;
+  });
+});
+
+describe('a call that never gets an answer', () => {
+  const plain = /terhubung|connect/i;
+  it('says so in plain words and keeps the browser\'s own text as a detail', async () => {
+    const { callCloud } = await import('../src/ui/cloud.js');
+    globalThis.fetch = async () => { throw new TypeError('Failed to fetch'); };
+    await expect(callCloud('approve', { id: 'x' })).rejects.toMatchObject({ network: true, message: expect.stringMatching(plain), detail: 'Failed to fetch' });
+    delete globalThis.fetch;
+  });
+  it('a request given up after 20 seconds says it took too long', async () => {
+    const { callCloud } = await import('../src/ui/cloud.js');
+    globalThis.fetch = async () => { const e = new Error('The operation was aborted'); e.name = 'AbortError'; throw e; };
+    await expect(callCloud('approve', { id: 'x' })).rejects.toMatchObject({ network: true, message: expect.stringMatching(/lama|too long/i) });
     delete globalThis.fetch;
   });
 });

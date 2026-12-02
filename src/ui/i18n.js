@@ -8,6 +8,8 @@ export const STRINGS = {
     updating: 'Memperbarui…', saving: 'Menyimpan…', savingN: (n) => (n > 1 ? `Menyimpan ${n} perubahan…` : 'Menyimpan…'),
     waitingSync: 'Menunggu sinkron selesai…', allSaved: 'Semua tersimpan', saved: 'Tersimpan', notSaved: 'Belum tersimpan',
     error: 'Gagal', retry: 'Coba lagi', undo: 'Urungkan',
+    errNetwork: 'Tidak bisa terhubung. Cek sinyal atau Wi-Fi, lalu coba lagi.', errTimeout: 'Server terlalu lama menjawab. Coba lagi sebentar.', errServer: (c) => `Server sedang bermasalah (kode ${c}). Coba lagi sebentar.`,
+    errReloadHint: 'Kalau sinyal bagus, muat ulang halaman untuk masuk lagi.', offlineNow: 'Tidak ada sinyal. Data terakhir tetap tampil.', attnItems: (n) => `${n} hal`, monthDetail: 'Rincian bulan ini',
     // Review
     reviewTitle: 'Perlu dicek', reviewSub: (n) => `${n} menunggu dicek`, reviewSubNone: 'Tidak ada yang menunggu',
     reviewEmpty: 'Semua sudah dicek', reviewEmptySub: 'Transaksi baru dari email akan muncul di sini.', seeSummary: 'Lihat ringkasan',
@@ -358,6 +360,8 @@ export const STRINGS = {
     updating: 'Updating…', saving: 'Saving…', savingN: (n) => (n > 1 ? `Saving ${n} changes…` : 'Saving…'),
     waitingSync: 'Waiting for the sync to finish…', allSaved: 'All saved', saved: 'Saved', notSaved: 'Not saved',
     error: 'Failed', retry: 'Try again', undo: 'Undo',
+    errNetwork: 'Cannot connect. Check your signal or Wi-Fi, then try again.', errTimeout: 'The server took too long to answer. Try again shortly.', errServer: (c) => `The server has a problem (code ${c}). Try again shortly.`,
+    errReloadHint: 'If your signal is fine, reload the page to sign in again.', offlineNow: 'No signal. Showing the last data.', attnItems: (n) => `${n} ${n === 1 ? 'item' : 'items'}`, monthDetail: 'Month details',
     reviewTitle: 'To review', reviewSub: (n) => `${n} waiting to be checked`, reviewSubNone: 'Nothing waiting',
     reviewEmpty: 'All reviewed', reviewEmptySub: 'New transactions from your email will show up here.', seeSummary: 'See summary',
     lastSync: 'Last sync', neverSynced: 'Never synced', syncNow: 'Sync now', syncing: 'Syncing…', syncProblem: 'Sync problem',

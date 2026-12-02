@@ -15,9 +15,10 @@ import { absorb } from './data.js';
 import { updateTagih } from './editor.js';
 import { closeModal, trapTab } from './modal.js';
 import { onChange, onClick, onSubmit } from './events.js';
+import { initScrollRows } from './fade.js';
 import { esc } from './format.js';
 import { previewRule, updateBalRow } from './forms.js';
-import { failed, mineRow, repaint, setView, toast, updateNav } from './render.js';
+import { failed, mineRow, offlineBar, repaint, setView, toast, updateNav } from './render.js';
 import { quickFromReview } from './review.js';
 import { show } from './router.js';
 import { call, net, queue, scheduleRefresh, status } from './server.js';
@@ -60,7 +61,16 @@ export async function start() {
       if (h) { h.id = h.id || 'modalTitle'; modal.setAttribute('aria-labelledby', h.id); } else modal.removeAttribute('aria-labelledby');
     }).observe(modal, { childList: true, subtree: true });
   }
-  document.addEventListener('toggle', (e) => { if (e.target.matches && e.target.matches('details.day-card')) state.dayOpen = e.target.open; }, true); // stays open while you type
+  document.addEventListener('toggle', (e) => { // a folded box stays as it was left through a refresh (and while you type)
+    if (!e.target.matches) return;
+    if (e.target.matches('details.day-card')) state.dayOpen = e.target.open;
+    else if (e.target.matches('details.month-detail')) state.monthOpen = e.target.open;
+  }, true);
+  initScrollRows();
+  state.offline = window.navigator.onLine === false;
+  window.addEventListener('offline', () => { state.offline = true; offlineBar(); });
+  window.addEventListener('online', () => { state.offline = false; offlineBar(); scheduleRefresh(0); });
+  offlineBar();
   document.addEventListener('error', (e) => { // load errors don't bubble, so this listens while capturing
     const box = e.target?.parentElement;
     if (e.target?.tagName === 'IMG' && box?.classList.contains('logo')) { box.classList.remove('logo'); box.innerHTML = svgIcon(box.dataset.fallback); }
