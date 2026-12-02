@@ -1101,3 +1101,13 @@ details.month-detail { margin-top: 4px; }
 .seg button { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 520px) { .seg.wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .appbar-brand .logo { flex: none; } /* the word may be cut at a very large text size, the logo never shrinks */
+
+/* Saldo rekening: the amount has its own full-width row under the logo and name (beside the logo it was only about 109 px wide and a balance like Rp344.963.155 ran into the tile edge),
+   and it shrinks a little in a narrow tile instead of touching the edge */
+.acct { container-type: inline-size; }
+.acct .cat-ic { grid-row: 1; }
+.acct b { grid-column: 1 / -1; font-size: 16px; font-size: clamp(12px, 12.5cqw, 16px); }
+
+/* a long number in a month tile (nine digits: "+Rp344.963.155") shrinks to fit the tile instead of running into its edge; the usual numbers keep their size */
+.tile { container-type: inline-size; }
+.tile b.long { font-size: clamp(12px, 12.5cqw, 18px); }

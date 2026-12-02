@@ -185,7 +185,7 @@ function overviewHtml(d) {
   // Key figures as tiles, two by two (a tap goes to the rows behind the number).
   const tile = (label, value, { cls = '', meta = '', attrs = '' } = {}) => {
     const tag = attrs ? 'button' : 'div';
-    return `<${tag} class="tile" ${attrs}><span class="tl">${esc(label)}</span><b class="amt ${cls}">${value}</b>${meta ? `<span class="tm">${esc(meta)}</span>` : ''}</${tag}>`;
+    return `<${tag} class="tile" ${attrs}><span class="tl">${esc(label)}</span><b class="amt ${cls}${String(value).length > 12 ? ' long' : ''}">${value}</b>${meta ? `<span class="tm">${esc(meta)}</span>` : ''}</${tag}>`;
   };
   const tiles = [
     tile(T.income, `+${rp(s.income)}`, { cls: 'in', attrs: 'data-action="drill" data-direction="in"' }),

@@ -20,6 +20,7 @@ function memoryStore() {
       tx('a1', '2026-11-08', 20000, 'BAKSO PAK DE', { category: '', status: 'pending' }), tx('a2', '2026-11-09', 25000, 'BAKSO PAK DE', { category: '', status: 'pending' }),
       tx('b1', '2026-11-09', 54000, 'TOKO UNIK', { category: '', status: 'pending' }),
       tx('c1', '2026-11-05', 30000, 'WARUNG SEDERHANA'),
+      tx('i1', '2026-11-03', 344963155, 'GAJI BESAR', { direction: 'in', category: 'gaji' }),
     ],
     [TABS.accounts]: [{ stream: 'BCA', type: 'Spending', owner: 'Me', institution: 'BCA', match_hint: '56', opening_balance: 5000000 }],
     [TABS.rules]: [], [TABS.connections]: [], [TABS.inboxLog]: [], [TABS.budgets]: [], [TABS.goals]: [], [TABS.owed]: [], [TABS.plans]: [], [TABS.assets]: [],
@@ -127,6 +128,15 @@ describe('the page, with data', () => {
     click(doc.querySelector('.txcard [data-action=ignore]'));
     await until(() => doc.querySelector('#stale').className.includes('show') && doc.querySelector('#stale').textContent.trim() !== '', 'the strip while saving');
     await until(() => doc.querySelector('#stale').textContent.trim() === '' && !doc.querySelector('#stale').className.includes('show'), 'the strip emptied after it faded', 6000);
+  });
+
+  it('a nine-digit number in a month tile is marked to shrink to fit; the usual numbers are not', async () => {
+    click(doc.querySelector('.nav [data-tab=dashboard]'));
+    await until(() => doc.querySelector('#view .monthcard .tile'), 'the month tiles');
+    const tile = (text) => [...doc.querySelectorAll('#view .monthcard .tile b')].find((b) => b.textContent.includes(text));
+    expect(tile('344.963.155').classList.contains('long')).toBe(true);
+    const today = [...doc.querySelectorAll('#view .monthcard .tile')].find((t) => t.querySelector('.tl').textContent === 'Hari ini');
+    expect(today.querySelector('b').classList.contains('long')).toBe(false);
   });
 
   it('the first stop of the keyboard is a "Lewati ke isi" button that moves the focus to the page (past the tab buttons and the top bar)', () => {

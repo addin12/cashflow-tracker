@@ -50,6 +50,15 @@ describe('interface details', () => {
     expect(css).toContain('.seg button { min-width: 0; overflow-wrap: anywhere; }');
     expect(css).toContain('.seg.wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }');
   });
+  it('gives the amount of an account tile its own full-width row, and lets it shrink in a narrow tile (a balance of nine digits must not touch the tile edge)', () => {
+    expect(css).toContain('.acct .cat-ic { grid-row: 1; }');
+    expect(css).toContain('.acct b { grid-column: 1 / -1; font-size: 16px; font-size: clamp(12px, 12.5cqw, 16px); }');
+    expect(css).toContain('.acct { container-type: inline-size; }');
+  });
+  it('lets a long number in a month tile shrink to fit (the usual numbers keep their size)', () => {
+    expect(css).toContain('.tile { container-type: inline-size; }');
+    expect(css).toContain('.tile b.long { font-size: clamp(12px, 12.5cqw, 18px); }');
+  });
   it('hides the skip link until the keyboard reaches it', () => {
     expect(css).toContain('transform: translateY(-300%)');
     expect(css).toContain('.skip:focus-visible { transform: none; }');
